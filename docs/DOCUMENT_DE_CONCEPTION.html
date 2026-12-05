@@ -1,0 +1,942 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Document de conception — Gestion Commandes</title><style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1e293b; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.cover {
+    height: 246mm; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; page-break-after: always;
+    background: linear-gradient(160deg, #eef2ff 0%, #ffffff 55%, #e0f2fe 100%);
+    border-radius: 14px; padding: 18mm;
+}
+.cover-kicker { font-size: 10pt; letter-spacing: 3px; text-transform: uppercase; color: #6366f1; font-weight: 700; margin-bottom: 14mm; }
+.cover h1 { font-size: 28pt; line-height: 1.2; color: #312e81; border: 0; margin: 0 0 6mm; padding: 0; }
+.cover .subtitle { font-size: 15pt; color: #475569; margin-bottom: 16mm; }
+.cover .rule { width: 60mm; height: 2px; background: #6366f1; margin: 0 auto 16mm; }
+.cover .meta { font-size: 10pt; color: #334155; line-height: 1.9; }
+.cover .meta strong { color: #1e293b; }
+.cover .badge { display: inline-block; margin-top: 14mm; padding: 5px 14px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 9pt; font-weight: 700; }
+h1 { font-size: 19pt; color: #3730a3; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #c7d2fe; page-break-after: avoid; }
+h2 { font-size: 14pt; color: #1e40af; margin: 20px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #334155; margin: 15px 0 6px; page-break-after: avoid; }
+p { margin: 6px 0 9px; text-align: justify; }
+ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+li { margin: 3px 0; }
+a { color: #4338ca; text-decoration: none; }
+strong { color: #0f172a; }
+hr { border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+blockquote {
+    margin: 12px 0; padding: 9px 14px; border-left: 4px solid #a5b4fc;
+    background: #eef2ff; color: #334155; border-radius: 0 8px 8px 0;
+}
+blockquote p { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9pt; page-break-inside: avoid; }
+th { background: #eef2ff; color: #312e81; text-align: left; font-weight: 700; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; color: #0f172a; }
+pre {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 10px 12px; margin: 10px 0 14px; white-space: pre-wrap;
+    word-break: break-word; page-break-inside: avoid; font-size: 8.4pt; line-height: 1.45;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.diagram { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
+.diagram img { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+figcaption { font-size: 9pt; color: #64748b; margin-top: 5px; }
+.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style></head><body><section class="cover"><div class="cover-kicker">Exercice pratique n°04</div><h1>Document de conception</h1><div class="subtitle">Plateforme de gestion de commandes</div><div class="rule"></div><div class="meta"><div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div><div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div><div><strong>Tests</strong> · 45 tests · 207 assertions</div><div><strong>Version</strong> · Décembre 2026</div></div><div class="badge">Gestion Commandes</div></section><main><h2>1. Analyse du problème</h2>
+<p>L'entreprise gère aujourd'hui ses commandes dans des cahiers et ses stocks dans des fichiers Excel.
+Les principaux risques identifiés sont :</p>
+<ul>
+<li>la ressaisie et donc la duplication des informations (clients, produits, prix) ;</li>
+<li>la vente de produits indisponibles ;</li>
+<li>la perte de la valeur historique d'un prix lorsqu'il change ;</li>
+<li>l'impossibilité de savoir qui a payé quoi et quand ;</li>
+<li>l'absence de traçabilité des mouvements de stock ;</li>
+<li>la perte d'information lors d'une annulation ou d'un remboursement.</li>
+</ul>
+<p>La base de données doit donc être <strong>normalisée</strong>, <strong>transactionnelle</strong> et <strong>auditable</strong>.</p>
+<h2>2. Entités et attributs</h2>
+<h3>2.1 Utilisateurs (<code>users</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(255)</td>
+<td>Nom complet</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>Identifiant de connexion</td>
+</tr>
+<tr>
+<td>password</td>
+<td>VARCHAR(255)</td>
+<td>Mot de passe hashé (bcrypt)</td>
+</tr>
+<tr>
+<td>role</td>
+<td>ENUM(<code>admin</code>, <code>user</code>)</td>
+<td>Droits d'accès</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>BOOLEAN</td>
+<td>Compte actif ou suspendu</td>
+</tr>
+<tr>
+<td>avatar</td>
+<td>VARCHAR(255) NULL</td>
+<td>Chemin de l'avatar</td>
+</tr>
+<tr>
+<td>remember_token</td>
+<td>VARCHAR(100) NULL</td>
+<td>Session persistante</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 Catégories (<code>categories</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(255)</td>
+<td>Libellé</td>
+</tr>
+<tr>
+<td>slug</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>URL lisible</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT NULL</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>color</td>
+<td>VARCHAR(20) NULL</td>
+<td>Couleur d'affichage</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>BOOLEAN</td>
+<td>Catégorie visible</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Produits (<code>products</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>reference</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>Référence commerciale</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(255)</td>
+<td>Désignation</td>
+</tr>
+<tr>
+<td>slug</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>URL lisible</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT NULL</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>price</td>
+<td>DECIMAL(12,2)</td>
+<td>Prix de vente courant</td>
+</tr>
+<tr>
+<td>cost_price</td>
+<td>DECIMAL(12,2) NULL</td>
+<td>Prix d'achat (marge)</td>
+</tr>
+<tr>
+<td>stock</td>
+<td>INTEGER UNSIGNED</td>
+<td>Stock physique courant</td>
+</tr>
+<tr>
+<td>stock_alert</td>
+<td>INTEGER UNSIGNED</td>
+<td>Seuil d'alerte</td>
+</tr>
+<tr>
+<td>image</td>
+<td>VARCHAR(255) NULL</td>
+<td>Image locale</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>BOOLEAN</td>
+<td>Produit vendable</td>
+</tr>
+<tr>
+<td>deleted_at</td>
+<td>TIMESTAMP NULL</td>
+<td>Archivage logique</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Le stock est une <strong>donnée dérivée</strong> de l'historique des mouvements. Il est conservé sur le produit
+pour des raisons de performance, mais il est toujours mis à jour dans la même transaction que le
+mouvement de stock correspondant.</p>
+</blockquote>
+<h3>2.4 Clients (<code>clients</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>code</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>Code client</td>
+</tr>
+<tr>
+<td>first_name</td>
+<td>VARCHAR(255)</td>
+<td>Prénom</td>
+</tr>
+<tr>
+<td>last_name</td>
+<td>VARCHAR(255)</td>
+<td>Nom</td>
+</tr>
+<tr>
+<td>company</td>
+<td>VARCHAR(255) NULL</td>
+<td>Raison sociale</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255) NULL UNIQUE</td>
+<td>E-mail</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>VARCHAR(50)</td>
+<td>Téléphone</td>
+</tr>
+<tr>
+<td>address</td>
+<td>TEXT NULL</td>
+<td>Adresse</td>
+</tr>
+<tr>
+<td>city</td>
+<td>VARCHAR(255) NULL</td>
+<td>Ville</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT NULL</td>
+<td>Commentaires</td>
+</tr>
+<tr>
+<td>image</td>
+<td>VARCHAR(255) NULL</td>
+<td>Photo</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>BOOLEAN</td>
+<td>Client actif</td>
+</tr>
+<tr>
+<td>deleted_at</td>
+<td>TIMESTAMP NULL</td>
+<td>Archivage logique</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h3>2.5 Commandes (<code>orders</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>reference</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>Référence <code>CMD-...</code></td>
+</tr>
+<tr>
+<td>client_id</td>
+<td>BIGINT UNSIGNED FK → clients</td>
+<td>Client</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>BIGINT UNSIGNED FK → users NULL</td>
+<td>Utilisateur créateur</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM(<code>pending</code>,<code>confirmed</code>,<code>preparing</code>,<code>shipped</code>,<code>delivered</code>,<code>cancelled</code>,<code>refunded</code>)</td>
+<td>État</td>
+</tr>
+<tr>
+<td>payment_status</td>
+<td>ENUM(<code>unpaid</code>,<code>partial</code>,<code>paid</code>,<code>refunded</code>)</td>
+<td>État du paiement (dérivé)</td>
+</tr>
+<tr>
+<td>subtotal</td>
+<td>DECIMAL(12,2)</td>
+<td>Somme des lignes</td>
+</tr>
+<tr>
+<td>discount</td>
+<td>DECIMAL(12,2)</td>
+<td>Remise globale</td>
+</tr>
+<tr>
+<td>tax</td>
+<td>DECIMAL(12,2)</td>
+<td>Taxes</td>
+</tr>
+<tr>
+<td>total</td>
+<td>DECIMAL(12,2)</td>
+<td>Net à payer</td>
+</tr>
+<tr>
+<td>paid_amount</td>
+<td>DECIMAL(12,2)</td>
+<td>Net encaissé (paiements − remboursements)</td>
+</tr>
+<tr>
+<td>order_date</td>
+<td>DATE</td>
+<td>Date de commande</td>
+</tr>
+<tr>
+<td>expected_delivery_date</td>
+<td>DATE NULL</td>
+<td>Livraison prévue</td>
+</tr>
+<tr>
+<td>stock_reserved_at</td>
+<td>TIMESTAMP NULL</td>
+<td>Date de réservation du stock</td>
+</tr>
+<tr>
+<td>delivered_at</td>
+<td>TIMESTAMP NULL</td>
+<td>Date de livraison</td>
+</tr>
+<tr>
+<td>cancelled_at</td>
+<td>TIMESTAMP NULL</td>
+<td>Date d'annulation</td>
+</tr>
+<tr>
+<td>cancellation_reason</td>
+<td>TEXT NULL</td>
+<td>Motif d'annulation</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT NULL</td>
+<td>Notes internes</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h3>2.6 Lignes de commande (<code>order_items</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>BIGINT UNSIGNED FK → orders</td>
+<td>Commande</td>
+</tr>
+<tr>
+<td>product_id</td>
+<td>BIGINT UNSIGNED FK → products</td>
+<td>Produit</td>
+</tr>
+<tr>
+<td>product_name</td>
+<td>VARCHAR(255)</td>
+<td><strong>Copie</strong> du nom au moment de la commande</td>
+</tr>
+<tr>
+<td>product_reference</td>
+<td>VARCHAR(255)</td>
+<td><strong>Copie</strong> de la référence</td>
+</tr>
+<tr>
+<td>unit_price</td>
+<td>DECIMAL(12,2)</td>
+<td><strong>Copie</strong> du prix au moment de la commande</td>
+</tr>
+<tr>
+<td>quantity</td>
+<td>INTEGER UNSIGNED</td>
+<td>Quantité</td>
+</tr>
+<tr>
+<td>discount</td>
+<td>DECIMAL(12,2)</td>
+<td>Remise de ligne</td>
+</tr>
+<tr>
+<td>line_total</td>
+<td>DECIMAL(12,2)</td>
+<td>Quantité × prix − remise</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Contrainte d'unicité <code>(order_id, product_id)</code> : un produit n'apparaît qu'une seule fois par commande,
+les quantités sont cumulées. Les copies de nom, référence et prix garantissent l'historique même si
+le produit change ou est archivé.</p>
+</blockquote>
+<h3>2.7 Paiements (<code>payments</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>reference</td>
+<td>VARCHAR(255) UNIQUE</td>
+<td>Référence <code>PAY-...</code> / <code>REF-...</code></td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>BIGINT UNSIGNED FK → orders</td>
+<td>Commande</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>BIGINT UNSIGNED FK → users NULL</td>
+<td>Caissier</td>
+</tr>
+<tr>
+<td>type</td>
+<td>ENUM(<code>payment</code>,<code>refund</code>)</td>
+<td>Encaissement ou remboursement</td>
+</tr>
+<tr>
+<td>method</td>
+<td>ENUM(<code>cash</code>,<code>card</code>,<code>transfer</code>,<code>mobile_money</code>,<code>check</code>)</td>
+<td>Moyen</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>DECIMAL(12,2)</td>
+<td>Montant positif</td>
+</tr>
+<tr>
+<td>status</td>
+<td>ENUM(<code>completed</code>,<code>cancelled</code>)</td>
+<td>Statut</td>
+</tr>
+<tr>
+<td>paid_at</td>
+<td>DATETIME</td>
+<td>Date de l'opération</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT NULL</td>
+<td>Commentaire</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Un remboursement est un enregistrement de type <code>refund</code>. Le montant net encaissé vaut
+<code>Σ paiements complétés − Σ remboursements complétés</code>. Aucun enregistrement n'est supprimé.</p>
+</blockquote>
+<h3>2.8 Mouvements de stock (<code>stock_movements</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>product_id</td>
+<td>BIGINT UNSIGNED FK → products</td>
+<td>Produit</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>BIGINT UNSIGNED FK → users NULL</td>
+<td>Auteur</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>BIGINT UNSIGNED FK → orders NULL</td>
+<td>Commande liée</td>
+</tr>
+<tr>
+<td>type</td>
+<td>ENUM(<code>in</code>,<code>out</code>,<code>adjustment</code>,<code>return</code>)</td>
+<td>Nature</td>
+</tr>
+<tr>
+<td>quantity</td>
+<td>INTEGER (signé)</td>
+<td>+ entrée / − sortie</td>
+</tr>
+<tr>
+<td>stock_before</td>
+<td>INTEGER</td>
+<td>Stock avant</td>
+</tr>
+<tr>
+<td>stock_after</td>
+<td>INTEGER</td>
+<td>Stock après</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>VARCHAR(255)</td>
+<td>Motif</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT NULL</td>
+<td>Commentaire</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h3>2.9 Historique des états (<code>order_status_histories</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>BIGINT UNSIGNED PK</td>
+<td>Identifiant</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>BIGINT UNSIGNED FK → orders</td>
+<td>Commande</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>BIGINT UNSIGNED FK → users NULL</td>
+<td>Auteur du changement</td>
+</tr>
+<tr>
+<td>from_status</td>
+<td>VARCHAR(255) NULL</td>
+<td>État précédent</td>
+</tr>
+<tr>
+<td>to_status</td>
+<td>VARCHAR(255)</td>
+<td>Nouvel état</td>
+</tr>
+<tr>
+<td>comment</td>
+<td>TEXT NULL</td>
+<td>Justification</td>
+</tr>
+<tr>
+<td>created_at / updated_at</td>
+<td>TIMESTAMP</td>
+<td>Audit</td>
+</tr>
+</tbody>
+</table>
+<h2>3. MCD (modèle conceptuel de données)</h2>
+<figure class="diagram"><img src="assets/mcd.svg" alt="Modèle conceptuel de données"><figcaption>Modèle conceptuel de données (MCD) — diagramme statique</figcaption></figure>
+<h3>Cardinalités justifiées</h3>
+<table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Cardinalité</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client → Commande</td>
+<td>1,N</td>
+<td>Un client peut commander plusieurs fois ; une commande n'a qu'un client.</td>
+</tr>
+<tr>
+<td>Commande → Ligne</td>
+<td>1,N (au moins 1)</td>
+<td>Une commande sans ligne n'a aucun sens commercial.</td>
+</tr>
+<tr>
+<td>Produit → Ligne</td>
+<td>1,N</td>
+<td>Un produit peut être vendu dans plusieurs commandes ; une ligne désigne un seul produit.</td>
+</tr>
+<tr>
+<td>Produit ↔ Catégorie</td>
+<td>N,N</td>
+<td>Un produit peut appartenir à plusieurs catégories et une catégorie regroupe plusieurs produits (table pivot).</td>
+</tr>
+<tr>
+<td>Commande → Paiement</td>
+<td>1,N</td>
+<td>Paiements partiels, compléments et remboursements.</td>
+</tr>
+<tr>
+<td>Produit → Mouvement de stock</td>
+<td>1,N</td>
+<td>Chaque entrée/sortie est historisée.</td>
+</tr>
+<tr>
+<td>Commande → Historique d'état</td>
+<td>1,N</td>
+<td>Traçabilité des changements de statut.</td>
+</tr>
+<tr>
+<td>Utilisateur → Commande / Paiement / Mouvement</td>
+<td>1,N</td>
+<td>Traçabilité de l'auteur des opérations.</td>
+</tr>
+</tbody>
+</table>
+<h2>4. MLD (modèle logique de données)</h2>
+<pre><code class="language-sql">users (id PK, name, email UNIQUE, password, role, is_active, avatar, remember_token,
+       created_at, updated_at)
+
+password_reset_tokens (email PK, token, created_at)
+sessions (id PK, user_id, ip_address, user_agent, payload, last_activity)
+
+categories (id PK, name, slug UNIQUE, description, color, is_active,
+            created_at, updated_at)
+
+clients (id PK, code UNIQUE, first_name, last_name, company, email UNIQUE,
+         phone, address, city, notes, image, is_active, deleted_at,
+         created_at, updated_at)
+
+products (id PK, reference UNIQUE, name, slug UNIQUE, description, price,
+          cost_price, stock, stock_alert, image, is_active, deleted_at,
+          created_at, updated_at)
+
+category_product (category_id FK, product_id FK, created_at, updated_at,
+                  PRIMARY KEY(category_id, product_id))
+
+orders (id PK, reference UNIQUE, client_id FK, user_id FK, status, payment_status,
+        subtotal, discount, tax, total, paid_amount, order_date,
+        expected_delivery_date, stock_reserved_at, delivered_at, cancelled_at,
+        cancellation_reason, notes, created_at, updated_at)
+
+order_items (id PK, order_id FK, product_id FK, product_name, product_reference,
+             unit_price, quantity, discount, line_total, created_at, updated_at,
+             UNIQUE(order_id, product_id))
+
+payments (id PK, reference UNIQUE, order_id FK, user_id FK, type, method, amount,
+          status, paid_at, notes, created_at, updated_at)
+
+stock_movements (id PK, product_id FK, user_id FK, order_id FK, type, quantity,
+                 stock_before, stock_after, reason, notes, created_at, updated_at)
+
+order_status_histories (id PK, order_id FK, user_id FK, from_status, to_status,
+                        comment, created_at, updated_at)
+</code></pre>
+<h2>5. Schéma relationnel</h2>
+<pre><code class="language-text">CLIENT (id, code, first_name, last_name, company, email, phone, address, city,
+        notes, image, is_active, deleted_at, created_at, updated_at)
+        PK = id ; UQ = code, email
+
+CATEGORY (id, name, slug, description, color, is_active, created_at, updated_at)
+        PK = id ; UQ = slug
+
+PRODUCT (id, reference, name, slug, description, price, cost_price, stock,
+         stock_alert, image, is_active, deleted_at, created_at, updated_at)
+        PK = id ; UQ = reference, slug
+
+CATEGORY_PRODUCT (category_id, product_id, created_at, updated_at)
+        PK = (category_id, product_id)
+        FK category_id → CATEGORY(id) ON DELETE CASCADE
+        FK product_id  → PRODUCT(id)  ON DELETE CASCADE
+
+USER (id, name, email, password, role, is_active, avatar, remember_token,
+      created_at, updated_at)
+        PK = id ; UQ = email
+
+ORDERS (id, reference, client_id, user_id, status, payment_status, subtotal,
+        discount, tax, total, paid_amount, order_date, expected_delivery_date,
+        stock_reserved_at, delivered_at, cancelled_at, cancellation_reason,
+        notes, created_at, updated_at)
+        PK = id ; UQ = reference
+        FK client_id → CLIENT(id) ON DELETE RESTRICT
+        FK user_id   → USER(id)   ON DELETE SET NULL
+
+ORDER_ITEMS (id, order_id, product_id, product_name, product_reference,
+             unit_price, quantity, discount, line_total, created_at, updated_at)
+        PK = id ; UQ = (order_id, product_id)
+        FK order_id   → ORDERS(id)   ON DELETE CASCADE
+        FK product_id → PRODUCT(id)  ON DELETE RESTRICT
+
+PAYMENTS (id, reference, order_id, user_id, type, method, amount, status,
+          paid_at, notes, created_at, updated_at)
+        PK = id ; UQ = reference
+        FK order_id → ORDERS(id) ON DELETE RESTRICT
+        FK user_id  → USER(id)   ON DELETE SET NULL
+
+STOCK_MOVEMENTS (id, product_id, user_id, order_id, type, quantity, stock_before,
+                 stock_after, reason, notes, created_at, updated_at)
+        PK = id
+        FK product_id → PRODUCT(id) ON DELETE RESTRICT
+        FK user_id    → USER(id)    ON DELETE SET NULL
+        FK order_id   → ORDERS(id)  ON DELETE SET NULL
+
+ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
+                        created_at, updated_at)
+        PK = id
+        FK order_id → ORDERS(id) ON DELETE CASCADE
+        FK user_id  → USER(id)   ON DELETE SET NULL
+</code></pre>
+<h2>6. Règles métier et leur implémentation</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Règle</th>
+<th>Implémentation technique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Un client ne peut pas avoir deux codes identiques.</td>
+<td>Contrainte <code>UNIQUE</code> + validation <code>unique:clients,code</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Une commande appartient à un seul client.</td>
+<td><code>orders.client_id</code> NOT NULL + FK RESTRICT.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Une commande contient au moins un produit.</td>
+<td>Validation <code>items</code> obligatoire + service vérifiant <code>count &gt; 0</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Un produit peut être dans plusieurs catégories.</td>
+<td>Table pivot <code>category_product</code> et <code>belongsToMany</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Le prix est figé au moment de la commande.</td>
+<td>Copies <code>unit_price</code>, <code>product_name</code>, <code>product_reference</code> dans <code>order_items</code>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Une commande ne peut pas dépasser le stock.</td>
+<td><code>OrderService::confirm()</code> verrouille chaque produit (<code>lockForUpdate</code>) et vérifie <code>stock &gt;= quantité</code> avant toute écriture. Toute insuffisance annule la transaction.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Les paiements partiels sont possibles mais le total payé ne dépasse pas le dû.</td>
+<td><code>PaymentService</code> calcule le solde restant et refuse un encaissement supérieur.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Un remboursement ne peut pas dépasser le net encaissé.</td>
+<td><code>PaymentService::refund()</code> vérifie <code>amount &lt;= paid_amount</code>.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Chaque mouvement de stock est traçable.</td>
+<td><code>stock_movements</code> conserve type, quantité signée, stock avant/après, auteur et commande.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Une annulation conserve l'historique.</td>
+<td>Aucune suppression : statut <code>cancelled</code>, motif, date, historique d'état et remboursements conservés.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Le stock est restitué à l'annulation d'une commande réservée.</td>
+<td><code>OrderService::cancel()</code> crée des mouvements <code>return</code>.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Les opérations multi-tables sont atomiques.</td>
+<td><code>DB::transaction</code> + <code>lockForUpdate</code> pour commandes, paiements et stock.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Seul l'administrateur modifie les données.</td>
+<td>Middleware <code>admin</code> sur toutes les routes d'écriture.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Les données historiques ne sont jamais perdues.</td>
+<td><code>softDeletes</code> sur produits/clients, FK <code>RESTRICT</code>, pas de suppression des commandes payées.</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Cycle de vie d'une commande</h2>
+<pre><code class="language-text">pending ──validation──&gt; confirmed ──préparation──&gt; preparing ──expédition──&gt; shipped ──livraison──&gt; delivered
+   │                        │                          │                        │
+   └──── annulation ────────┴──────── annulation ─────┴──── annulation ────────┘
+                                   (restitution du stock)                      
+</code></pre>
+<ul>
+<li><code>pending</code> : commande saisie, <strong>aucun impact sur le stock</strong>.</li>
+<li><code>confirmed</code> : stock réservé (mouvements <code>out</code>), uniquement si le stock est suffisant.</li>
+<li><code>preparing</code>, <code>shipped</code> : avancement logistique.</li>
+<li><code>delivered</code> : livraison finale ; annulation impossible, seul un remboursement est possible.</li>
+<li><code>cancelled</code> : annulation, historique conservé, stock restitué si déjà réservé.</li>
+<li><code>refunded</code> : commande intégralement remboursée.</li>
+</ul>
+<h2>8. Choix de conception</h2>
+<ol>
+<li><strong>Prix historisé dans les lignes</strong> : on ne dépend jamais du prix courant du produit pour recalculer une ancienne commande.</li>
+<li><strong>Paiements en lignes immuables</strong> : les remboursements sont des lignes de type <code>refund</code>, ce qui garantit une piste d'audit.</li>
+<li><strong>Stock + mouvements</strong> : le champ <code>products.stock</code> est un cache rapide, mais la vérité auditable se trouve dans <code>stock_movements</code>.</li>
+<li><strong>Annulation plutôt que suppression</strong> : la commande annulée reste consultable avec son motif et son historique.</li>
+<li><strong>Transactions et verrous pessimistes</strong> : deux commandes simultanées ne peuvent pas réserver le même stock.</li>
+<li><strong>Pivot catégories</strong> : réponse à la problématique « un produit appartient à plusieurs catégories » sans duplication.</li>
+<li><strong>Séparation des responsabilités</strong> : contrôleurs fins, règles métier dans <code>app/Services</code>, validation dans <code>FormRequest</code>.</li>
+</ol>
+</main><p class="end">Gestion Commandes — exercice pratique n°04</p></body></html>

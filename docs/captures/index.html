@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu de l'interface — Gestion Commandes</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --brand:#4f46e5; --line:#e2e8f0; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 24px 56px; background:var(--bg); color:var(--ink);
+         font-family:"Segoe UI",Helvetica,Arial,sans-serif; }
+  header { max-width:1180px; margin:0 auto 28px; }
+  .kicker { color:var(--brand); font-size:12px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; }
+  h1 { margin:6px 0 8px; font-size:30px; }
+  .lede { margin:0; color:var(--muted); font-size:15px; }
+  .badge { display:inline-block; margin-top:14px; padding:5px 12px; border-radius:999px;
+           background:#e0e7ff; color:#3730a3; font-size:12px; font-weight:700; }
+  main { max-width:1180px; margin:0 auto; display:grid; gap:26px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+            box-shadow:0 8px 24px rgba(15,23,42,.06); }
+  .cap { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .num { display:grid; place-items:center; width:28px; height:28px; border-radius:8px;
+         background:#eef2ff; color:#3730a3; font-size:13px; font-weight:700; flex:0 0 auto; }
+  .cap h2 { margin:0; font-size:16px; }
+  .cap p { margin:2px 0 0; color:var(--muted); font-size:12.5px; }
+  img { display:block; width:100%; height:auto; background:#fff; }
+  .hint { max-width:1180px; margin:30px auto 0; color:var(--muted); font-size:13px; }
+  a { color:var(--brand); }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Exercice pratique n°04</div>
+  <h1>Aperçu de l'interface</h1>
+  <p class="lede">Captures prises sur l'application locale, avec les rôles administrateur et utilisateur.</p>
+  <div class="badge">Laravel 12 · MySQL · Blade · Bootstrap 5</div>
+</header>
+
+<main>
+  <section>
+    <div class="cap">
+      <div class="num">1</div>
+      <div><h2>Tableau de bord</h2><p>Chiffre d'affaires, encaissements, restant dû, statuts et alertes de stock.</p></div>
+    </div>
+    <img src="01-dashboard.png" alt="Tableau de bord">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">2</div>
+      <div><h2>Liste des commandes</h2><p>Filtres, badges de statut, montants et accès au détail.</p></div>
+    </div>
+    <img src="02-commandes.png" alt="Liste des commandes">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">3</div>
+      <div><h2>Détail d'une commande</h2><p>Lignes figées, totaux, paiements, historique et actions.</p></div>
+    </div>
+    <img src="03-commande-detail.png" alt="Détail d'une commande">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">4</div>
+      <div><h2>Nouvelle commande</h2><p>Lignes multi-produits dynamiques et calcul en direct.</p></div>
+    </div>
+    <img src="04-commande-creation.png" alt="Formulaire de nouvelle commande">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">5</div>
+      <div><h2>Produits</h2><p>Chaque produit possède désormais un visuel distinct, adapté à sa catégorie.</p></div>
+    </div>
+    <img src="05-produits.png" alt="Liste des produits avec des images variées">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">6</div>
+      <div><h2>Clients</h2><p>Chaque client dispose de son propre avatar à initiales et de sa couleur.</p></div>
+    </div>
+    <img src="10-clients.png" alt="Liste des clients avec des avatars variés">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">7</div>
+      <div><h2>Paiements</h2><p>Encaissements et remboursements avec leur statut.</p></div>
+    </div>
+    <img src="06-paiements.png" alt="Liste des paiements">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">8</div>
+      <div><h2>Mouvements de stock</h2><p>Entrées, sorties, ajustements et restitution à l'annulation.</p></div>
+    </div>
+    <img src="07-stocks.png" alt="Historique des mouvements de stock">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">9</div>
+      <div><h2>Écriture refusée au rôle <code>user</code></h2><p>Accès à une page de création : réponse 403, comme prévu par le middleware admin.</p></div>
+    </div>
+    <img src="09-user-403.png" alt="Erreur 403 en tant que user">
+  </section>
+</main>
+
+<p class="hint">Application en direct : <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> — les visuels produits et les avatars clients sont générés localement.</p>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Documentation — Gestion Commandes</title><style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1e293b; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.cover {
+    height: 246mm; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; page-break-after: always;
+    background: linear-gradient(160deg, #eef2ff 0%, #ffffff 55%, #e0f2fe 100%);
+    border-radius: 14px; padding: 18mm;
+}
+.cover-kicker { font-size: 10pt; letter-spacing: 3px; text-transform: uppercase; color: #6366f1; font-weight: 700; margin-bottom: 14mm; }
+.cover h1 { font-size: 28pt; line-height: 1.2; color: #312e81; border: 0; margin: 0 0 6mm; padding: 0; }
+.cover .subtitle { font-size: 15pt; color: #475569; margin-bottom: 16mm; }
+.cover .rule { width: 60mm; height: 2px; background: #6366f1; margin: 0 auto 16mm; }
+.cover .meta { font-size: 10pt; color: #334155; line-height: 1.9; }
+.cover .meta strong { color: #1e293b; }
+.cover .badge { display: inline-block; margin-top: 14mm; padding: 5px 14px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 9pt; font-weight: 700; }
+h1 { font-size: 19pt; color: #3730a3; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #c7d2fe; page-break-after: avoid; }
+h2 { font-size: 14pt; color: #1e40af; margin: 20px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #334155; margin: 15px 0 6px; page-break-after: avoid; }
+p { margin: 6px 0 9px; text-align: justify; }
+ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+li { margin: 3px 0; }
+a { color: #4338ca; text-decoration: none; }
+strong { color: #0f172a; }
+hr { border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+blockquote {
+    margin: 12px 0; padding: 9px 14px; border-left: 4px solid #a5b4fc;
+    background: #eef2ff; color: #334155; border-radius: 0 8px 8px 0;
+}
+blockquote p { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9pt; page-break-inside: avoid; }
+th { background: #eef2ff; color: #312e81; text-align: left; font-weight: 700; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; color: #0f172a; }
+pre {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 10px 12px; margin: 10px 0 14px; white-space: pre-wrap;
+    word-break: break-word; page-break-inside: avoid; font-size: 8.4pt; line-height: 1.45;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.diagram { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
+.diagram img { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+figcaption { font-size: 9pt; color: #64748b; margin-top: 5px; }
+.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style></head><body><section class="cover"><div class="cover-kicker">Exercice pratique n°04</div><h1>Documentation</h1><div class="subtitle">Fonctionnement et règles métier</div><div class="rule"></div><div class="meta"><div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div><div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div><div><strong>Tests</strong> · 45 tests · 207 assertions</div><div><strong>Version</strong> · Décembre 2026</div></div><div class="badge">Gestion Commandes</div></section><main><p><strong>Plateforme de gestion de commandes</strong> · Laravel 12 · MySQL/MariaDB · Blade · Bootstrap 5</p>
+<p>Ce document explique <strong>comment fonctionne l'application</strong> et comment les <strong>règles métier</strong> de l'énoncé sont appliquées. Il complète le document de conception (MCD, MLD, schéma relationnel) et le scénario de démonstration.</p>
+<hr />
+<h2>1. Présentation</h2>
+<p>L'application centralise le processus commercial de l'entreprise : catalogue de produits, clients, commandes multi-produits, paiements partiels ou complets, remboursements, mouvements de stock et tableau de bord.</p>
+<p>Elle remplace les cahiers et fichiers Excel par une base de données <strong>normalisée</strong>, des opérations <strong>transactionnelles</strong> et un <strong>historique complet</strong> des évènements.</p>
+<h3>Ce que fait l'application</h3>
+<table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Fonctions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentification</td>
+<td>Inscription, connexion, déconnexion, profil, avatar, changement et réinitialisation du mot de passe</td>
+</tr>
+<tr>
+<td>Rôles</td>
+<td><code>admin</code> (lecture + écriture) et <code>user</code> (lecture seule)</td>
+</tr>
+<tr>
+<td>Catalogue</td>
+<td>Catégories (relation N,N avec les produits), produits, prix, stock, seuil d'alerte, images</td>
+</tr>
+<tr>
+<td>Clients</td>
+<td>Fiches clients, code automatique, coordonnées, historique des commandes</td>
+</tr>
+<tr>
+<td>Commandes</td>
+<td>Lignes multi-produits, prix figés, remise, taxe, cycle de vie, facture</td>
+</tr>
+<tr>
+<td>Paiements</td>
+<td>Encaissements partiels ou complets, plafond au montant dû, remboursements</td>
+</tr>
+<tr>
+<td>Stocks</td>
+<td>Entrées, sorties, ajustements, restitution à l'annulation, historique filtrable</td>
+</tr>
+<tr>
+<td>Tableau de bord</td>
+<td>Chiffre d'affaires, encaissements, restant dû, répartition des statuts, alertes de stock</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Installation et lancement</h2>
+<h3>Prérequis</h3>
+<ul>
+<li>PHP 8.2 ou supérieur</li>
+<li>Composer 2</li>
+<li>MySQL 8 ou MariaDB 10.4 ou supérieur</li>
+</ul>
+<h3>Mise en route</h3>
+<pre><code class="language-bash">composer install
+copy .env.example .env
+php artisan key:generate
+
+# Créer la base dans MySQL/MariaDB :
+# CREATE DATABASE gestion_commandes CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+php artisan migrate:fresh --seed
+php artisan serve
+</code></pre>
+<p>L'application est alors disponible sur <strong>http://127.0.0.1:8000</strong>.</p>
+<h3>Comptes de démonstration</h3>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>E-mail</th>
+<th>Mot de passe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Administrateur</td>
+<td><code>admin@example.com</code></td>
+<td><code>Admin@1234</code></td>
+</tr>
+<tr>
+<td>Utilisateur (lecture seule)</td>
+<td><code>user@example.com</code></td>
+<td><code>User@1234</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Réinitialisation du mot de passe</h3>
+<p>Le mailer est configuré sur <code>log</code> en développement : le lien de réinitialisation est écrit dans <code>storage/logs/laravel.log</code>. Le professeur ou l'étudiant peut copier ce lien pour définir un nouveau mot de passe sans serveur SMTP.</p>
+<hr />
+<h2>3. Rôles et droits d'accès</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Visiteur</th>
+<th><code>user</code></th>
+<th><code>admin</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consulter le tableau de bord et les listes</td>
+<td>Non (redirigé vers <code>/login</code>)</td>
+<td>Oui</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Voir le détail d'une commande, une facture, un historique</td>
+<td>Non</td>
+<td>Oui</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Créer / modifier / supprimer un produit, client, catégorie</td>
+<td>Non</td>
+<td>Non (403)</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Créer / modifier / confirmer / annuler une commande</td>
+<td>Non</td>
+<td>Non (403)</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Enregistrer un paiement ou un remboursement</td>
+<td>Non</td>
+<td>Non (403)</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Ajuster le stock</td>
+<td>Non</td>
+<td>Non (403)</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Modifier son propre profil et son mot de passe</td>
+<td>Non</td>
+<td>Oui</td>
+<td>Oui</td>
+</tr>
+</tbody>
+</table>
+<p>La protection est appliquée <strong>côté serveur</strong> par le middleware <code>EnsureUserIsAdmin</code> sur toutes les routes d'écriture. Le masquage des boutons dans les vues n'est qu'un confort visuel.</p>
+<p>Après une tentative d'accès à une page protégée, un visiteur non connecté est redirigé vers la page de connexion, puis renvoyé vers la page demandée grâce à la redirection <code>intended</code>.</p>
+<hr />
+<h2>4. Organisation de l'application</h2>
+<h3>Navigation</h3>
+<p>Le menu principal donne accès à :</p>
+<ol>
+<li><strong>Tableau de bord</strong> — indicateurs et graphiques ;</li>
+<li><strong>Commandes</strong> — liste, filtres, création, détail, facture ;</li>
+<li><strong>Produits</strong> — catalogue et fiches ;</li>
+<li><strong>Catégories</strong> — classement des produits ;</li>
+<li><strong>Clients</strong> — répertoire ;</li>
+<li><strong>Paiements</strong> — encaissements et remboursements ;</li>
+<li><strong>Stocks</strong> — mouvements et ajustements ;</li>
+<li><strong>Profil</strong> — informations personnelles et mot de passe.</li>
+</ol>
+<h3>Architecture MVC</h3>
+<table>
+<thead>
+<tr>
+<th>Couche</th>
+<th>Rôle</th>
+<th>Emplacement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèles</td>
+<td>Relations, casts, accesseurs Eloquent</td>
+<td><code>app/Models</code></td>
+</tr>
+<tr>
+<td>Vues</td>
+<td>Présentation Blade, mise en forme Bootstrap</td>
+<td><code>resources/views</code></td>
+</tr>
+<tr>
+<td>Contrôleurs</td>
+<td>Orchestration des requêtes</td>
+<td><code>app/Http/Controllers</code></td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Form Requests et messages en français</td>
+<td><code>app/Http/Requests</code></td>
+</tr>
+<tr>
+<td>Règles métier</td>
+<td>Services transactionnels</td>
+<td><code>app/Services</code></td>
+</tr>
+<tr>
+<td>Accès</td>
+<td>Routes et middleware</td>
+<td><code>routes/web.php</code>, <code>app/Http/Middleware</code></td>
+</tr>
+<tr>
+<td>Enums</td>
+<td>Statuts, types et libellés typés</td>
+<td><code>app/Enums</code></td>
+</tr>
+<tr>
+<td>Schéma</td>
+<td>Migrations et export SQL</td>
+<td><code>database/migrations</code>, <code>database/schema.sql</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les contrôleurs restent fins : les calculs, les contrôles de stock et les changements de statut sont délégués aux services <code>OrderService</code>, <code>PaymentService</code>, <code>StockService</code> et <code>DashboardService</code>.</p>
+<hr />
+<h2>5. Fonctionnement des modules</h2>
+<h3>5.1 Authentification et profil</h3>
+<ul>
+<li><strong>Inscription</strong> : nom, e-mail unique, mot de passe confirmé. Le compte créé a le rôle <code>user</code> et est actif.</li>
+<li><strong>Connexion</strong> : e-mail + mot de passe, avec limitation à 5 tentatives (blocage temporaire). Un compte désactivé (<code>is_active = false</code>) est refusé.</li>
+<li><strong>Déconnexion</strong> : invalidation de la session et régénération du jeton CSRF.</li>
+<li><strong>Profil</strong> : modification du nom, de l'e-mail, de l'avatar et du mot de passe.</li>
+<li><strong>Mot de passe oublié</strong> : jeton signé envoyé par e-mail (journalisé en local).</li>
+</ul>
+<h3>5.2 Tableau de bord</h3>
+<p>Les indicateurs sont calculés à partir des commandes <strong>non annulées</strong> et des paiements <strong>complétés</strong> :</p>
+<ul>
+<li>chiffre d'affaires (somme des totaux),</li>
+<li>montant encaissé (paiements − remboursements),</li>
+<li>restant dû,</li>
+<li>nombre de commandes par statut,</li>
+<li>produits sous le seuil d'alerte,</li>
+<li>dernières commandes.</li>
+</ul>
+<h3>5.3 Catégories et produits</h3>
+<ul>
+<li>Une catégorie possède un nom, un slug unique, une couleur et un état actif.</li>
+<li>Un produit peut appartenir à <strong>plusieurs catégories</strong> (table pivot <code>category_product</code>).</li>
+<li>Un produit possède une référence unique, un prix de vente, un coût d'achat, un stock, un seuil d'alerte et une image.</li>
+<li>Les produits utilisés dans une commande ne sont pas supprimés : ils sont <strong>archivés</strong> (<code>deleted_at</code>) pour conserver l'historique.</li>
+</ul>
+<h3>5.4 Clients</h3>
+<ul>
+<li>Le code client (<code>CLT-…</code>) est généré automatiquement.</li>
+<li>Un client peut être archivé s'il possède déjà des commandes.</li>
+<li>La fiche client donne accès à son historique de commandes.</li>
+</ul>
+<h3>5.5 Commandes</h3>
+<p>Une commande se compose :</p>
+<ul>
+<li>d'un <strong>client</strong> unique ;</li>
+<li>d'une ou plusieurs <strong>lignes</strong> (produit, quantité, prix) ;</li>
+<li>d'une remise globale et d'une taxe ;</li>
+<li>d'un statut et d'un statut de paiement.</li>
+</ul>
+<p>À l'enregistrement, le nom, la référence et le prix du produit sont <strong>copiés</strong> dans la ligne de commande. Une modification ultérieure du produit ne change donc jamais une commande passée.</p>
+<p>Le formulaire permet d'ajouter ou de retirer des lignes dynamiquement, de choisir les produits et d'afficher le total recalculé en direct. Un même produit ne peut pas apparaître deux fois dans la même commande.</p>
+<h3>5.6 Paiements</h3>
+<ul>
+<li>Un paiement est un enregistrement <strong>immuable</strong> de type <code>payment</code> ou <code>refund</code>.</li>
+<li>Le <strong>net encaissé</strong> vaut : somme des paiements complétés − somme des remboursements complétés.</li>
+<li>Un paiement ne peut pas dépasser le <strong>restant dû</strong>.</li>
+<li>Un remboursement ne peut pas dépasser le <strong>net encaissé</strong>.</li>
+<li>Aucun paiement n'est supprimé : une erreur se corrige par une opération inverse.</li>
+</ul>
+<h3>5.7 Stocks</h3>
+<p>Chaque entrée, sortie, ajustement ou restitution crée un mouvement dans <code>stock_movements</code> avec :</p>
+<ul>
+<li>le type (<code>in</code>, <code>out</code>, <code>adjustment</code>, <code>return</code>) ;</li>
+<li>la quantité signée ;</li>
+<li>le stock <strong>avant</strong> et <strong>après</strong> ;</li>
+<li>l'auteur et, si applicable, la commande liée.</li>
+</ul>
+<p>Le champ <code>products.stock</code> est un cache rapide, mais la vérité auditable reste l'historique des mouvements. Une sortie supérieure au stock est refusée.</p>
+<hr />
+<h2>6. Cycle de vie d'une commande</h2>
+<pre><code class="language-text">pending ──validation──&gt; confirmed ──préparation──&gt; preparing ──expédition──&gt; shipped ──livraison──&gt; delivered
+   │                        │                          │                        │
+   └──── annulation ────────┴──────── annulation ─────┴──── annulation ────────┘
+                                   (restitution du stock)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Statut</th>
+<th>Signification</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pending</code></td>
+<td>Commande saisie</td>
+<td>Non réservé</td>
+</tr>
+<tr>
+<td><code>confirmed</code></td>
+<td>Commande validée</td>
+<td>Réservé (sorties)</td>
+</tr>
+<tr>
+<td><code>preparing</code></td>
+<td>En préparation</td>
+<td>Réservé</td>
+</tr>
+<tr>
+<td><code>shipped</code></td>
+<td>Expédiée</td>
+<td>Réservé</td>
+</tr>
+<tr>
+<td><code>delivered</code></td>
+<td>Livrée</td>
+<td>Réservé (consommé)</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>Annulée</td>
+<td>Restitué si réservé</td>
+</tr>
+<tr>
+<td><code>refunded</code></td>
+<td>Intégralement remboursée</td>
+<td>Selon statut précédent</td>
+</tr>
+</tbody>
+</table>
+<p>Règles de transition :</p>
+<ul>
+<li>une commande <code>pending</code> est modifiable et supprimable ;</li>
+<li>une commande validée ne peut plus être modifiée ;</li>
+<li>seules les commandes non livrées peuvent être annulées ;</li>
+<li>une commande livrée peut faire l'objet d'un remboursement ;</li>
+<li>chaque changement de statut est tracé dans <code>order_status_histories</code>.</li>
+</ul>
+<hr />
+<h2>7. Règles métier appliquées</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Règle de l'énoncé</th>
+<th>Application dans le code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Un client peut effectuer plusieurs commandes, une commande a un seul client</td>
+<td><code>orders.client_id</code> NOT NULL, FK <code>RESTRICT</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Une commande contient plusieurs produits</td>
+<td>Table <code>order_items</code>, validation d'au moins une ligne</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Un produit peut apparaître dans plusieurs commandes</td>
+<td>FK <code>order_items.product_id</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Un produit appartient à une ou plusieurs catégories</td>
+<td>Table pivot <code>category_product</code> + <code>belongsToMany</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Une commande peut recevoir plusieurs paiements</td>
+<td>Table <code>payments</code> liée à <code>orders</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Le montant payé ne dépasse pas le montant dû</td>
+<td><code>PaymentService::record()</code> compare au solde restant</td>
+</tr>
+<tr>
+<td>7</td>
+<td>La commande ne peut pas être validée si le stock est insuffisant</td>
+<td><code>OrderService::confirm()</code> + <code>lockForUpdate</code>, rollback complet</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Chaque mouvement de stock est traçable</td>
+<td><code>stock_movements</code> : type, quantité signée, avant/après, auteur</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Une commande annulée conserve son historique</td>
+<td>Statut <code>cancelled</code>, motif, date, historique et paiements conservés</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Le prix est conservé même si le produit change</td>
+<td>Copie de <code>unit_price</code>, <code>product_name</code>, <code>product_reference</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Les paiements partiels et complets sont gérés</td>
+<td>Montant libre ≤ restant dû, statut <code>partial</code> puis <code>paid</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Les annulations et remboursements ne perdent aucune information</td>
+<td>Remboursements en lignes <code>refund</code>, stock restitué, aucune suppression</td>
+</tr>
+</tbody>
+</table>
+<h3>Détail des contrôles sensibles</h3>
+<ul>
+<li><strong>Stock insuffisant</strong> : la confirmation verrouille les produits un par un, vérifie chaque quantité, puis écrit les mouvements. Si une seule ligne manque, toute la transaction est annulée : aucune commande partiellement validée.</li>
+<li><strong>Paiement trop élevé</strong> : le service calcule <code>total − paid_amount</code> et refuse tout montant supérieur.</li>
+<li><strong>Remboursement trop élevé</strong> : le service calcule le net encaissé et refuse tout montant supérieur.</li>
+<li><strong>Annulation d'une commande payée</strong> : elle exige le remboursement explicite de l'acompte, puis restitue le stock réservé.</li>
+<li><strong>Suppression</strong> : une commande payée n'est jamais supprimée ; les produits et clients référencés sont archivés.</li>
+</ul>
+<hr />
+<h2>8. Cohérence des données et transactions</h2>
+<p>Les opérations qui touchent plusieurs tables sont exécutées dans une transaction SQL (<code>DB::transaction</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Opération</th>
+<th>Tables modifiées</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Création / modification d'une commande</td>
+<td><code>orders</code>, <code>order_items</code></td>
+</tr>
+<tr>
+<td>Confirmation</td>
+<td><code>orders</code>, <code>products</code>, <code>stock_movements</code>, <code>order_status_histories</code></td>
+</tr>
+<tr>
+<td>Avancement</td>
+<td><code>orders</code>, <code>order_status_histories</code></td>
+</tr>
+<tr>
+<td>Annulation</td>
+<td><code>orders</code>, <code>products</code>, <code>stock_movements</code>, <code>payments</code>, <code>order_status_histories</code></td>
+</tr>
+<tr>
+<td>Paiement / remboursement</td>
+<td><code>payments</code>, <code>orders</code></td>
+</tr>
+<tr>
+<td>Ajustement de stock</td>
+<td><code>products</code>, <code>stock_movements</code></td>
+</tr>
+</tbody>
+</table>
+<p>En cas d'erreur (stock insuffisant, montant invalide, exception), le rollback remet la base dans son état initial. Les verrous pessimistes (<code>lockForUpdate</code>) empêchent deux confirmations simultanées de réserver le même stock.</p>
+<hr />
+<h2>9. Sécurité</h2>
+<ul>
+<li>Mots de passe hachés avec <strong>bcrypt</strong>.</li>
+<li>Protection <strong>CSRF</strong> sur tous les formulaires.</li>
+<li>Échappement automatique des sorties par <strong>Blade</strong>.</li>
+<li>Validation stricte des entrées via les <strong>Form Requests</strong>.</li>
+<li>Contrôle d'accès serveur par <strong>middleware</strong>.</li>
+<li>Limitation des tentatives de connexion.</li>
+<li>Images et fichiers contrôlés (type, taille), stockés localement.</li>
+<li>Aucune donnée sensible versionnée : <code>.env.example</code> fourni à la place de <code>.env</code>.</li>
+</ul>
+<hr />
+<h2>10. Tests automatisés</h2>
+<p>La suite couvre l'authentification, les autorisations, le CRUD et les règles métier.</p>
+<pre><code class="language-bash">php artisan test
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AuthenticationTest</code></td>
+<td>Inscription, connexion, déconnexion, profil, mot de passe</td>
+</tr>
+<tr>
+<td><code>AuthorizationTest</code></td>
+<td>Lecture autorisée, écriture refusée aux <code>user</code> (403)</td>
+</tr>
+<tr>
+<td><code>CatalogCrudTest</code></td>
+<td>Catégories, produits, clients, archivage</td>
+</tr>
+<tr>
+<td><code>OrderWorkflowTest</code></td>
+<td>Commande multi-produits, stock, annulation, cycle complet</td>
+</tr>
+<tr>
+<td><code>PaymentTest</code></td>
+<td>Paiements partiels/complets, plafonds, remboursements</td>
+</tr>
+<tr>
+<td><code>StockMovementTest</code></td>
+<td>Entrées, sorties, ajustements, filtres</td>
+</tr>
+<tr>
+<td><code>ExampleTest</code></td>
+<td>Redirection des invités</td>
+</tr>
+</tbody>
+</table>
+<p>Résultat de référence : <strong>45 tests, 207 assertions, 100 % de réussite</strong>.</p>
+<p>Scénarios sensibles vérifiés :</p>
+<ul>
+<li>stock insuffisant → rollback complet ;</li>
+<li>paiement supérieur au dû → refus ;</li>
+<li>remboursement supérieur au net encaissé → refus ;</li>
+<li>annulation d'une commande payée sans remboursement → refus ;</li>
+<li>annulation avec remboursement → stock restitué et historique conservé ;</li>
+<li>modification ou suppression d'une commande validée → refus ;</li>
+<li>produit ou client utilisé → archivage au lieu de suppression ;</li>
+<li>utilisateur non admin → <code>403</code> sur les formulaires d'écriture.</li>
+</ul>
+<hr />
+<h2>11. Structure du projet</h2>
+<pre><code class="language-text">app/
+├── Enums/                  Statuts, rôles, types de paiement et de mouvement
+├── Http/
+│   ├── Controllers/        Auth, Dashboard, CRUD
+│   ├── Middleware/         EnsureUserIsAdmin
+│   └── Requests/           Validation des formulaires
+├── Models/                 Modèles Eloquent
+├── Providers/              Directives Blade
+├── Services/               Order, Payment, Stock, Dashboard
+└── Support/                Money, ReferenceGenerator, ImageUploader
+
+database/
+├── factories/              Données de test
+├── migrations/             Structure de la base
+├── seeders/                Jeu de démonstration
+└── schema.sql              Export SQL complet
+
+docs/
+├── DOCUMENT_DE_CONCEPTION.md   MCD, MLD, schéma relationnel
+├── DOCUMENTATION.md            Ce document
+└── DEMONSTRATION.md            Scénario pas-à-pas
+
+public/
+├── css/ js/                Styles et scripts
+├── images/defaults/        Images locales + CREDITS.md
+└── vendor/                 Bootstrap, icônes, Chart.js
+
+tests/Feature/              Auth, autorisations, CRUD, métier
+</code></pre>
+<hr />
+<h2>12. Limites et perspectives</h2>
+<h3>Limites actuelles</h3>
+<ul>
+<li>Paiement simulé, sans passerelle bancaire réelle.</li>
+<li>E-mails journalisés en local, pas d'envoi SMTP de production.</li>
+<li>Facture imprimable via le navigateur, sans export PDF serveur.</li>
+<li>Gestion d'un seul entrepôt.</li>
+<li>Pas d'API REST publique.</li>
+</ul>
+<h3>Perspectives</h3>
+<ul>
+<li>Intégration Stripe ou PayPal.</li>
+<li>Envoi d'e-mails transactionnels (SMTP, files d'attente).</li>
+<li>Export PDF natif des factures.</li>
+<li>Gestion multi-entrepôts et transferts de stock.</li>
+<li>Journal d'audit global et notifications.</li>
+<li>API REST et application mobile.</li>
+<li>Rôles supplémentaires (gestionnaire de stock, comptable).</li>
+</ul>
+<hr />
+<p><em>Documentation — plateforme de gestion de commandes, exercice pratique n°04.</em></p>
+</main><p class="end">Gestion Commandes — exercice pratique n°04</p></body></html>

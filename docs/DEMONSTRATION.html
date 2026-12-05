@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scénario de démonstration — Gestion Commandes</title><style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1e293b; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.cover {
+    height: 246mm; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; page-break-after: always;
+    background: linear-gradient(160deg, #eef2ff 0%, #ffffff 55%, #e0f2fe 100%);
+    border-radius: 14px; padding: 18mm;
+}
+.cover-kicker { font-size: 10pt; letter-spacing: 3px; text-transform: uppercase; color: #6366f1; font-weight: 700; margin-bottom: 14mm; }
+.cover h1 { font-size: 28pt; line-height: 1.2; color: #312e81; border: 0; margin: 0 0 6mm; padding: 0; }
+.cover .subtitle { font-size: 15pt; color: #475569; margin-bottom: 16mm; }
+.cover .rule { width: 60mm; height: 2px; background: #6366f1; margin: 0 auto 16mm; }
+.cover .meta { font-size: 10pt; color: #334155; line-height: 1.9; }
+.cover .meta strong { color: #1e293b; }
+.cover .badge { display: inline-block; margin-top: 14mm; padding: 5px 14px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 9pt; font-weight: 700; }
+h1 { font-size: 19pt; color: #3730a3; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #c7d2fe; page-break-after: avoid; }
+h2 { font-size: 14pt; color: #1e40af; margin: 20px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #334155; margin: 15px 0 6px; page-break-after: avoid; }
+p { margin: 6px 0 9px; text-align: justify; }
+ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+li { margin: 3px 0; }
+a { color: #4338ca; text-decoration: none; }
+strong { color: #0f172a; }
+hr { border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+blockquote {
+    margin: 12px 0; padding: 9px 14px; border-left: 4px solid #a5b4fc;
+    background: #eef2ff; color: #334155; border-radius: 0 8px 8px 0;
+}
+blockquote p { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9pt; page-break-inside: avoid; }
+th { background: #eef2ff; color: #312e81; text-align: left; font-weight: 700; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; color: #0f172a; }
+pre {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 10px 12px; margin: 10px 0 14px; white-space: pre-wrap;
+    word-break: break-word; page-break-inside: avoid; font-size: 8.4pt; line-height: 1.45;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.diagram { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
+.diagram img { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+figcaption { font-size: 9pt; color: #64748b; margin-top: 5px; }
+.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style></head><body><section class="cover"><div class="cover-kicker">Exercice pratique n°04</div><h1>Scénario de démonstration</h1><div class="subtitle">Plateforme de gestion de commandes</div><div class="rule"></div><div class="meta"><div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div><div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div><div><strong>Tests</strong> · 45 tests · 207 assertions</div><div><strong>Version</strong> · Décembre 2026</div></div><div class="badge">Gestion Commandes</div></section><main><p>Ce guide accompagne la présentation de l'application. Il suppose que la base a été initialisée avec :</p>
+<pre><code class="language-bash">php artisan migrate:fresh --seed
+php artisan serve
+</code></pre>
+<p>puis que l'application est ouverte sur <strong>http://127.0.0.1:8000</strong>.</p>
+<h2>Comptes utilisés</h2>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>E-mail</th>
+<th>Mot de passe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Administrateur</td>
+<td><code>admin@example.com</code></td>
+<td><code>Admin@1234</code></td>
+</tr>
+<tr>
+<td>Utilisateur (lecture seule)</td>
+<td><code>user@example.com</code></td>
+<td><code>User@1234</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Étape 1 — Connexion et tableau de bord</h2>
+<ol>
+<li>Ouvrir <code>/login</code>, saisir les identifiants administrateur.</li>
+<li>Observer le tableau de bord : chiffre d'affaires, encaissements, restant dû, répartition des commandes, alertes de stock et dernières commandes.</li>
+</ol>
+<p><strong>À montrer</strong> : les indicateurs sont calculés à partir des commandes non annulées et des paiements complétés.</p>
+<hr />
+<h2>Étape 2 — Catalogue et clients</h2>
+<ol>
+<li>Ouvrir <strong>Produits</strong> : 12 produits, références <code>PRD-…</code>, prix, stocks et badges d'alerte.</li>
+<li>Ouvrir la fiche d'un produit : ses catégories et son historique de mouvements de stock.</li>
+<li>Créer une catégorie « Démonstration » avec une couleur, puis modifier un produit pour l'y rattacher.</li>
+<li>Ouvrir <strong>Clients</strong> : 8 fiches. Créer un nouveau client et vérifier son code généré automatiquement (<code>CLT-……</code>).</li>
+</ol>
+<hr />
+<h2>Étape 3 — Créer une commande multi-produits</h2>
+<ol>
+<li>Cliquer sur <strong>Nouvelle commande</strong>.</li>
+<li>Choisir le client « Camille Martin ».</li>
+<li>Ajouter deux lignes :
+<ul>
+<li><code>Ordinateur portable Pro 14</code> (<code>PRD-INFO-001</code>), quantité 1 ;</li>
+<li><code>Clavier mécanique compact</code> (<code>PRD-ACC-001</code>), quantité 2.</li>
+</ul>
+</li>
+<li>Saisir une remise de <code>20,00 €</code> et une taxe de <code>5,00 €</code>.</li>
+<li>Vérifier le recalcul automatique du sous-total et du total.</li>
+<li>Enregistrer.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : la commande porte une référence <code>CMD-…</code>, est au statut <strong>En attente</strong>, et <strong>aucun stock n'a encore été décrémenté</strong>.</p>
+<hr />
+<h2>Étape 4 — Confirmation et stock</h2>
+<ol>
+<li>Ouvrir la commande créée, puis cliquer sur <strong>Confirmer</strong>.</li>
+<li>Ouvrir le produit <code>PRD-INFO-001</code> : le stock a baissé de 1 et un mouvement de type <strong>Sortie</strong> lié à la commande apparaît.</li>
+<li>Créer une seconde commande avec une quantité supérieure au stock disponible, puis tenter de la confirmer.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : message d'erreur « Stock insuffisant… », aucune ligne de commande supplémentaire créée, aucun mouvement partiel : la transaction est intégralement annulée.</p>
+<hr />
+<h2>Étape 5 — Paiement partiel puis complet</h2>
+<ol>
+<li>Sur la commande confirmée, enregistrer un paiement du <strong>montant total ÷ 2</strong> (espèces ou carte).</li>
+<li>Vérifier que le statut de paiement passe à <strong>Partiel</strong> et que le solde restant est affiché.</li>
+<li>Tenter un paiement supérieur au solde : le serveur le refuse.</li>
+<li>Enregistrer le solde restant.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : statut <strong>Payé</strong>, <code>paid_amount = total</code>.</p>
+<hr />
+<h2>Étape 6 — Avancement et facture</h2>
+<ol>
+<li>Faire successivement <strong>Préparer</strong>, <strong>Expédier</strong>, <strong>Livrer</strong> depuis la fiche commande.</li>
+<li>Vérifier que chaque changement apparaît dans l'historique des statuts.</li>
+<li>Ouvrir la <strong>facture</strong> : elle reprend les lignes figées, la remise, la taxe, le total et les paiements.</li>
+</ol>
+<hr />
+<h2>Étape 7 — Remboursement</h2>
+<ol>
+<li>Sur une commande livrée déjà payée, enregistrer un remboursement partiel.</li>
+<li>Vérifier le nouveau solde net encaissé et le statut <strong>Remboursé</strong> si le montant couvre tout le dû.</li>
+<li>Tenter un remboursement supérieur au net encaissé : refus.</li>
+</ol>
+<hr />
+<h2>Étape 8 — Annulation avec remboursement</h2>
+<ol>
+<li>Ouvrir une commande confirmée ayant reçu un acompte.</li>
+<li>Tenter l'annulation sans cocher le remboursement : le serveur refuse.</li>
+<li>Cocher <strong>Rembourser l'acompte</strong>, indiquer le motif, puis annuler.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : un remboursement est créé, le stock est restitué (mouvement <code>return</code>), la commande reste consultable au statut <strong>Annulée</strong> avec son motif et son historique intact.</p>
+<hr />
+<h2>Étape 9 — Paiements, stocks et filtres</h2>
+<ol>
+<li>Ouvrir <strong>Paiements</strong> : la liste distingue encaissements et remboursements.</li>
+<li>Ouvrir <strong>Mouvements de stock</strong> : filtrer par produit et par type, puis créer une entrée « Réception fournisseur ».</li>
+<li>Vérifier que le stock du produit suit exactement <code>stock_before + quantité = stock_after</code>.</li>
+<li>Tenter une sortie supérieure au stock : refus, aucun mouvement créé.</li>
+</ol>
+<hr />
+<h2>Étape 10 — Droits d'accès</h2>
+<ol>
+<li>Se déconnecter, puis se connecter avec <code>user@example.com</code> / <code>User@1234</code>.</li>
+<li>Consulter les pages Commandes, Produits, Clients, Paiements, Stocks : tout est lisible.</li>
+<li>Tenter d'ouvrir <code>/products/create</code> ou <code>/orders/create</code> : réponse <strong>403 — Accès refusé</strong>.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : le rôle <code>user</code> ne peut ni créer, ni modifier, ni valider, ni payer.</p>
+<hr />
+<h2>Étape 11 — Profil et mot de passe</h2>
+<ol>
+<li>Ouvrir <strong>Mon profil</strong>, modifier le nom ou l'avatar, enregistrer.</li>
+<li>Changer le mot de passe, se déconnecter, puis se reconnecter avec le nouveau mot de passe.</li>
+</ol>
+<hr />
+<h2>Jeu de données seedé (repères)</h2>
+<ul>
+<li>5 catégories, 12 produits, 8 clients.</li>
+<li>10 commandes couvrant : <code>pending</code>, <code>confirmed</code> (payée / non payée), <code>preparing</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>, <code>refunded</code>.</li>
+<li>8 paiements ou remboursements et 32 mouvements de stock.</li>
+<li>Produit en alerte : <code>Webcam Full HD</code> (<code>PRD-INFO-003</code>, stock 5 pour un seuil de 6).</li>
+</ul>
+<hr />
+<h2>Nettoyage</h2>
+<p>Pour rejouer la démonstration depuis un état propre :</p>
+<pre><code class="language-bash">php artisan migrate:fresh --seed
+</code></pre>
+</main><p class="end">Gestion Commandes — exercice pratique n°04</p></body></html>
