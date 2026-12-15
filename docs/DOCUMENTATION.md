@@ -17,7 +17,7 @@ Elle remplace les cahiers et fichiers Excel par une base de données **normalis�
 | Domaine | Fonctions |
 |---|---|
 | Authentification | Inscription, connexion, déconnexion, profil, avatar, changement et réinitialisation du mot de passe |
-| Rôles | `admin` (lecture + écriture) et `user` (lecture seule) |
+| Rôles | `admin` (fournisseur : catalogue, stock, validation/livraison, clients en lecture) et `user` (client : catalogue, panier, commandes, paiements) |
 | Catalogue | Catégories (relation N,N avec les produits), produits, prix, stock, seuil d'alerte, images |
 | Clients | Fiches clients, code automatique, coordonnées, historique des commandes |
 | Commandes | Lignes multi-produits, prix figés, remise, taxe, cycle de vie, facture |
@@ -55,8 +55,10 @@ L'application est alors disponible sur **http://127.0.0.1:8000**.
 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
-| Administrateur | `admin@example.com` | `Admin@1234` |
-| Utilisateur (lecture seule) | `user@example.com` | `User@1234` |
+| Fournisseur (administrateur) | `admin@example.com` | `Admin@1234` |
+| Client | `user@example.com` | `User@1234` |
+
+Le compte client est automatiquement relié à une fiche client. L'inscription crée le compte et la fiche, puis le client peut commander immédiatement.
 
 ### Réinitialisation du mot de passe
 
@@ -66,17 +68,23 @@ Le mailer est configuré sur `log` en développement : le lien de réinitialisat
 
 ## 3. Rôles et droits d'accès
 
-| Action | Visiteur | `user` | `admin` |
+| Action | Visiteur | `user` (client) | `admin` (fournisseur) |
 |---|---|---|---|
-| Consulter le tableau de bord et les listes | Non (redirigé vers `/login`) | Oui | Oui |
-| Voir le détail d'une commande, une facture, un historique | Non | Oui | Oui |
-| Créer / modifier / supprimer un produit, client, catégorie | Non | Non (403) | Oui |
-| Créer / modifier / confirmer / annuler une commande | Non | Non (403) | Oui |
-| Enregistrer un paiement ou un remboursement | Non | Non (403) | Oui |
+| Consulter le catalogue et les fiches produit | Non (redirigé vers `/login`) | Oui | Oui |
+| Gérer son panier et passer une commande | Non | Oui | Non |
+| Consulter ses commandes, factures et paiements | Non | Oui (ses propres données) | Oui (toutes les commandes) |
+| Payer une commande confirmée | Non | Oui (ses propres commandes) | Non |
+| Annuler une commande en attente | Non | Oui (ses propres commandes) | Non |
+| Valider, préparer, expédier, livrer, annuler une commande | Non | Non (403) | Oui |
+| Créer / modifier / supprimer un produit ou une catégorie | Non | Non (403) | Oui |
+| Consulter les fiches clients | Non | Non (403) | Oui |
+| Créer / modifier une fiche client | Non | Non (403) | Non (aucune route) |
+| Supprimer un client sans commande | Non | Non (403) | Oui |
+| Enregistrer un remboursement | Non | Non (403) | Oui |
 | Ajuster le stock | Non | Non (403) | Oui |
-| Modifier son propre profil et son mot de passe | Non | Oui | Oui |
+| Modifier son propre profil, ses coordonnées et son mot de passe | Non | Oui | Oui |
 
-La protection est appliquée **côté serveur** par le middleware `EnsureUserIsAdmin` sur toutes les routes d'écriture. Le masquage des boutons dans les vues n'est qu'un confort visuel.
+La protection est appliquée **côté serveur** par le middleware `EnsureUserIsAdmin` sur les routes d'administration. Les contrôleurs client vérifient en plus la **propriété** de la commande avant toute consultation, paiement, annulation ou facture. Le masquage des boutons dans les vues n'est qu'un confort visuel.
 
 Après une tentative d'accès à une page protégée, un visiteur non connecté est redirigé vers la page de connexion, puis renvoyé vers la page demandée grâce à la redirection `intended`.
 
@@ -86,13 +94,24 @@ Après une tentative d'accès à une page protégée, un visiteur non connecté 
 
 ### Navigation
 
-Le menu principal donne accès à :
+Le menu s'adapte au rôle :
 
-1. **Tableau de bord** — indicateurs et graphiques ;
-2. **Commandes** — liste, filtres, création, détail, facture ;
+**Espace client**
+
+1. **Tableau de bord** — commandes, paiements, reste à payer et suggestions ;
+2. **Catalogue** — produits actifs, filtres par catégorie et fiches produit ;
+3. **Panier** — lignes, quantités et passage de commande ;
+4. **Mes commandes** — suivi, facture, paiement et annulation d'une commande en attente ;
+5. **Mes paiements** — encaissements et remboursements personnels ;
+6. **Profil** — informations personnelles, coordonnées de livraison et mot de passe.
+
+**Espace fournisseur**
+
+1. **Tableau de bord** — chiffre d'affaires, encaissements, restant dû, statuts et alertes ;
+2. **Commandes** — liste, filtres, validation, préparation, expédition, livraison, annulation et facture ;
 3. **Produits** — catalogue et fiches ;
 4. **Catégories** — classement des produits ;
-5. **Clients** — répertoire ;
+5. **Clients** — consultation et suppression encadrée ;
 6. **Paiements** — encaissements et remboursements ;
 7. **Stocks** — mouvements et ajustements ;
 8. **Profil** — informations personnelles et mot de passe.
@@ -110,7 +129,7 @@ Le menu principal donne accès à :
 | Enums | Statuts, types et libellés typés | `app/Enums` |
 | Schéma | Migrations et export SQL | `database/migrations`, `database/schema.sql` |
 
-Les contrôleurs restent fins : les calculs, les contrôles de stock et les changements de statut sont délégués aux services `OrderService`, `PaymentService`, `StockService` et `DashboardService`.
+Les contrôleurs restent fins : les calculs, les contrôles de stock et les changements de statut sont délégués aux services `OrderService`, `PaymentService`, `StockService`, `CartService`, `ClientDashboardService` et `DashboardService`.
 
 ---
 
@@ -118,15 +137,15 @@ Les contrôleurs restent fins : les calculs, les contrôles de stock et les chan
 
 ### 5.1 Authentification et profil
 
-- **Inscription** : nom, e-mail unique, mot de passe confirmé. Le compte créé a le rôle `user` et est actif.
+- **Inscription** : nom, e-mail unique, mot de passe confirmé. Le compte créé a le rôle `user`, est actif et reçoit automatiquement une fiche client (`clients.user_id`).
 - **Connexion** : e-mail + mot de passe, avec limitation à 5 tentatives (blocage temporaire). Un compte désactivé (`is_active = false`) est refusé.
 - **Déconnexion** : invalidation de la session et régénération du jeton CSRF.
-- **Profil** : modification du nom, de l'e-mail, de l'avatar et du mot de passe.
+- **Profil** : modification du nom, de l'e-mail, de l'avatar, des coordonnées de livraison et du mot de passe. Le nom et l'e-mail sont synchronisés avec la fiche client.
 - **Mot de passe oublié** : jeton signé envoyé par e-mail (journalisé en local).
 
-### 5.2 Tableau de bord
+### 5.2 Tableaux de bord
 
-Les indicateurs sont calculés à partir des commandes **non annulées** et des paiements **complétés** :
+**Fournisseur** — les indicateurs sont calculés à partir des commandes **non annulées** et des paiements **complétés** :
 
 - chiffre d'affaires (somme des totaux),
 - montant encaissé (paiements − remboursements),
@@ -134,6 +153,8 @@ Les indicateurs sont calculés à partir des commandes **non annulées** et des 
 - nombre de commandes par statut,
 - produits sous le seuil d'alerte,
 - dernières commandes.
+
+**Client** — `ClientDashboardService` limite les calculs aux commandes du client connecté : nombre de commandes, commandes en cours et en attente, total payé, reste à payer, commandes livrées, derniers paiements et derniers produits du catalogue.
 
 ### 5.3 Catégories et produits
 
@@ -145,10 +166,20 @@ Les indicateurs sont calculés à partir des commandes **non annulées** et des 
 ### 5.4 Clients
 
 - Le code client (`CLT-…`) est généré automatiquement.
-- Un client peut être archivé s'il possède déjà des commandes.
+- Une fiche client est créée à l'inscription et reliée au compte (`clients.user_id`).
+- Le client met à jour ses coordonnées (téléphone, adresse, ville) depuis son profil ; son nom et son e-mail sont synchronisés.
+- Le fournisseur consulte les fiches mais ne peut ni les créer ni les modifier.
+- Un client sans commande peut être supprimé (archivage logique) ; la suppression est refusée s'il possède des commandes.
 - La fiche client donne accès à son historique de commandes.
 
-### 5.5 Commandes
+### 5.5 Panier et passage de commande
+
+- Le panier est stocké en **session** (`CartService`) : produit, quantité, prix unitaire et total.
+- L'ajout est refusé pour un produit inactif ou si la quantité demandée dépasse le stock disponible.
+- Les quantités peuvent être modifiées ou les lignes supprimées ; les totaux sont recalculés.
+- Le passage de commande crée une commande `pending` pour la fiche client du compte connecté, fige les prix dans `order_items`, vide le panier et ne touche pas encore au stock.
+
+### 5.6 Commandes
 
 Une commande se compose :
 
@@ -159,17 +190,18 @@ Une commande se compose :
 
 À l'enregistrement, le nom, la référence et le prix du produit sont **copiés** dans la ligne de commande. Une modification ultérieure du produit ne change donc jamais une commande passée.
 
-Le formulaire permet d'ajouter ou de retirer des lignes dynamiquement, de choisir les produits et d'afficher le total recalculé en direct. Un même produit ne peut pas apparaître deux fois dans la même commande.
+La commande est créée par le client depuis son panier. Le fournisseur ne dispose d'aucune route de création, de modification ou de suppression : il valide, prépare, expédie, livre ou annule. Le client ne voit que ses propres commandes et peut annuler une commande encore `pending`.
 
-### 5.6 Paiements
+### 5.7 Paiements
 
 - Un paiement est un enregistrement **immuable** de type `payment` ou `refund`.
 - Le **net encaissé** vaut : somme des paiements complétés − somme des remboursements complétés.
+- Le client enregistre un paiement sur ses propres commandes confirmées ; l'admin ne saisit pas d'encaissement.
 - Un paiement ne peut pas dépasser le **restant dû**.
-- Un remboursement ne peut pas dépasser le **net encaissé**.
+- Un remboursement ne peut pas dépasser le **net encaissé** et est réservé au fournisseur.
 - Aucun paiement n'est supprimé : une erreur se corrige par une opération inverse.
 
-### 5.7 Stocks
+### 5.8 Stocks
 
 Chaque entrée, sortie, ajustement ou restitution crée un mouvement dans `stock_movements` avec :
 
@@ -203,9 +235,10 @@ pending ──validation──> confirmed ──préparation──> preparing �
 
 Règles de transition :
 
-- une commande `pending` est modifiable et supprimable ;
+- une commande est créée par le client depuis son panier ; le fournisseur ne la modifie ni ne la supprime ;
+- le client peut annuler une commande encore `pending` ;
+- le fournisseur peut annuler une commande `confirmed`, `preparing` ou `shipped` (avec remboursement si un encaissement existe) ;
 - une commande validée ne peut plus être modifiée ;
-- seules les commandes non livrées peuvent être annulées ;
 - une commande livrée peut faire l'objet d'un remboursement ;
 - chaque changement de statut est tracé dans `order_status_histories`.
 
@@ -234,7 +267,8 @@ Règles de transition :
 - **Paiement trop élevé** : le service calcule `total − paid_amount` et refuse tout montant supérieur.
 - **Remboursement trop élevé** : le service calcule le net encaissé et refuse tout montant supérieur.
 - **Annulation d'une commande payée** : elle exige le remboursement explicite de l'acompte, puis restitue le stock réservé.
-- **Suppression** : une commande payée n'est jamais supprimée ; les produits et clients référencés sont archivés.
+- **Annulation côté client** : le contrôleur vérifie la propriété de la commande et refuse toute commande qui n'est plus `pending`.
+- **Suppression** : une commande n'est jamais supprimée ; les produits et clients référencés sont archivés.
 
 ---
 
@@ -279,14 +313,15 @@ php artisan test
 | Fichier | Contenu |
 |---|---|
 | `AuthenticationTest` | Inscription, connexion, déconnexion, profil, mot de passe |
-| `AuthorizationTest` | Lecture autorisée, écriture refusée aux `user` (403) |
-| `CatalogCrudTest` | Catégories, produits, clients, archivage |
+| `AuthorizationTest` | Espaces client/fournisseur, écritures refusées aux clients (403) |
+| `CatalogCrudTest` | Catégories, produits, archivage, suppression client encadrée |
+| `ClientJourneyTest` | Catalogue, panier, commandes personnelles, paiements, profil client |
 | `OrderWorkflowTest` | Commande multi-produits, stock, annulation, cycle complet |
 | `PaymentTest` | Paiements partiels/complets, plafonds, remboursements |
 | `StockMovementTest` | Entrées, sorties, ajustements, filtres |
 | `ExampleTest` | Redirection des invités |
 
-Résultat de référence : **45 tests, 207 assertions, 100 % de réussite**.
+Résultat de référence : **57 tests, 266 assertions, 100 % de réussite**.
 
 Scénarios sensibles vérifiés :
 
@@ -295,9 +330,10 @@ Scénarios sensibles vérifiés :
 - remboursement supérieur au net encaissé → refus ;
 - annulation d'une commande payée sans remboursement → refus ;
 - annulation avec remboursement → stock restitué et historique conservé ;
-- modification ou suppression d'une commande validée → refus ;
+- annulation d'une commande confirmée par le client → refus ;
+- commande, facture ou paiement d'un autre client → `403` ;
 - produit ou client utilisé → archivage au lieu de suppression ;
-- utilisateur non admin → `403` sur les formulaires d'écriture.
+- client non admin → `403` sur les pages et formulaires d'administration.
 
 ---
 
@@ -312,7 +348,7 @@ app/
 │   └── Requests/           Validation des formulaires
 ├── Models/                 Modèles Eloquent
 ├── Providers/              Directives Blade
-├── Services/               Order, Payment, Stock, Dashboard
+├── Services/               Order, Payment, Stock, Cart, ClientDashboard, Dashboard
 └── Support/                Money, ReferenceGenerator, ImageUploader
 
 database/
@@ -331,7 +367,14 @@ public/
 ├── images/defaults/        Images locales + CREDITS.md
 └── vendor/                 Bootstrap, icônes, Chart.js
 
-tests/Feature/              Auth, autorisations, CRUD, métier
+resources/views/
+├── account/                Commandes et paiements du client
+├── catalogue/ cart/        Catalogue et panier
+├── categories/ clients/ products/ orders/ payments/ stock/
+├── dashboard.blade.php     Tableau de bord fournisseur
+└── dashboard-client.blade.php
+
+tests/Feature/              Auth, autorisations, parcours client, métier
 ```
 
 ---
@@ -340,7 +383,7 @@ tests/Feature/              Auth, autorisations, CRUD, métier
 
 ### Limites actuelles
 
-- Paiement simulé, sans passerelle bancaire réelle.
+- Paiement simulé, sans passerelle bancaire réelle : le client saisit lui-même le moyen de paiement dans l'application.
 - E-mails journalisés en local, pas d'envoi SMTP de production.
 - Facture imprimable via le navigateur, sans export PDF serveur.
 - Gestion d'un seul entrepôt.

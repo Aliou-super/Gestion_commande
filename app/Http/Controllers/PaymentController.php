@@ -61,11 +61,38 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function store(StorePaymentRequest $request, Order $order, PaymentService $paymentService): RedirectResponse
+    public function mine(Request $request): View
+    {
+        $user = $request->user();
+
+        $payments = Payment::query()
+            ->with('order')
+            ->whereHas('order', fn ($query) => $query->forUser($user))
+            ->latest('paid_at')
+            ->paginate(20);
+
+        $completed = Payment::query()
+            ->whereHas('order', fn ($query) => $query->forUser($user))
+            ->where('status', PaymentRecordStatus::Completed);
+
+        $paymentsTotal = (float) (clone $completed)->where('type', PaymentType::Payment)->sum('amount');
+        $refundsTotal = (float) (clone $completed)->where('type', PaymentType::Refund)->sum('amount');
+
+        return view('account.payments.index', [
+            'payments' => $payments,
+            'stats' => [
+                'payments' => $paymentsTotal,
+                'refunds' => $refundsTotal,
+                'net' => round($paymentsTotal - $refundsTotal, 2),
+            ],
+        ]);
+    }
+
+    public function pay(StorePaymentRequest $request, Order $order, PaymentService $paymentService): RedirectResponse
     {
         $payment = $paymentService->record($order, $request->validated(), $request->user());
 
-        return redirect()->route('orders.show', $order)
+        return redirect()->route('my-orders.show', $order)
             ->with('success', 'Paiement '.$payment->reference.' enregistré : '.number_format((float) $payment->amount, 2, ',', ' ').' €.');
     }
 

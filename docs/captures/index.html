@@ -33,7 +33,7 @@
 <header>
   <div class="kicker">Exercice pratique n°04</div>
   <h1>Aperçu de l'interface</h1>
-  <p class="lede">Captures prises sur l'application locale, avec les rôles administrateur et utilisateur.</p>
+  <p class="lede">Captures prises sur l'application locale, avec les espaces client et fournisseur.</p>
   <div class="badge">Laravel 12 · MySQL · Blade · Bootstrap 5</div>
 </header>
 
@@ -41,15 +41,15 @@
   <section>
     <div class="cap">
       <div class="num">1</div>
-      <div><h2>Tableau de bord</h2><p>Chiffre d'affaires, encaissements, restant dû, statuts et alertes de stock.</p></div>
+      <div><h2>Tableau de bord fournisseur</h2><p>Chiffre d'affaires, encaissements, restant dû, statuts et alertes de stock.</p></div>
     </div>
-    <img src="01-dashboard.png" alt="Tableau de bord">
+    <img src="01-dashboard.png" alt="Tableau de bord fournisseur">
   </section>
 
   <section>
     <div class="cap">
       <div class="num">2</div>
-      <div><h2>Liste des commandes</h2><p>Filtres, badges de statut, montants et accès au détail.</p></div>
+      <div><h2>Commandes à valider</h2><p>Filtres, badges de statut, montants et accès au détail.</p></div>
     </div>
     <img src="02-commandes.png" alt="Liste des commandes">
   </section>
@@ -57,7 +57,7 @@
   <section>
     <div class="cap">
       <div class="num">3</div>
-      <div><h2>Détail d'une commande</h2><p>Lignes figées, totaux, paiements, historique et actions.</p></div>
+      <div><h2>Détail d'une commande</h2><p>Lignes figées, totaux, paiements, historique, validation et remboursement.</p></div>
     </div>
     <img src="03-commande-detail.png" alt="Détail d'une commande">
   </section>
@@ -65,38 +65,30 @@
   <section>
     <div class="cap">
       <div class="num">4</div>
-      <div><h2>Nouvelle commande</h2><p>Lignes multi-produits dynamiques et calcul en direct.</p></div>
+      <div><h2>Produits</h2><p>Catalogue du fournisseur : prix, stock, catégories et visuels locaux.</p></div>
     </div>
-    <img src="04-commande-creation.png" alt="Formulaire de nouvelle commande">
+    <img src="05-produits.png" alt="Liste des produits">
   </section>
 
   <section>
     <div class="cap">
       <div class="num">5</div>
-      <div><h2>Produits</h2><p>Chaque produit possède désormais un visuel distinct, adapté à sa catégorie.</p></div>
+      <div><h2>Clients</h2><p>Fiches créées à l'inscription, consultables et supprimables uniquement sans commande.</p></div>
     </div>
-    <img src="05-produits.png" alt="Liste des produits avec des images variées">
+    <img src="10-clients.png" alt="Liste des clients">
   </section>
 
   <section>
     <div class="cap">
       <div class="num">6</div>
-      <div><h2>Clients</h2><p>Chaque client dispose de son propre avatar à initiales et de sa couleur.</p></div>
-    </div>
-    <img src="10-clients.png" alt="Liste des clients avec des avatars variés">
-  </section>
-
-  <section>
-    <div class="cap">
-      <div class="num">7</div>
-      <div><h2>Paiements</h2><p>Encaissements et remboursements avec leur statut.</p></div>
+      <div><h2>Paiements</h2><p>Encaissements des clients et remboursements du fournisseur avec leur statut.</p></div>
     </div>
     <img src="06-paiements.png" alt="Liste des paiements">
   </section>
 
   <section>
     <div class="cap">
-      <div class="num">8</div>
+      <div class="num">7</div>
       <div><h2>Mouvements de stock</h2><p>Entrées, sorties, ajustements et restitution à l'annulation.</p></div>
     </div>
     <img src="07-stocks.png" alt="Historique des mouvements de stock">
@@ -104,13 +96,77 @@
 
   <section>
     <div class="cap">
-      <div class="num">9</div>
-      <div><h2>Écriture refusée au rôle <code>user</code></h2><p>Accès à une page de création : réponse 403, comme prévu par le middleware admin.</p></div>
+      <div class="num">8</div>
+      <div><h2>Espace client</h2><p>Commandes, total payé, reste à payer et suggestions du catalogue.</p></div>
     </div>
-    <img src="09-user-403.png" alt="Erreur 403 en tant que user">
+    <img src="11-espace-client.png" alt="Tableau de bord du client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">9</div>
+      <div><h2>Catalogue client</h2><p>Recherche, filtres par catégorie, prix et disponibilité en stock.</p></div>
+    </div>
+    <img src="12-catalogue.png" alt="Catalogue côté client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">10</div>
+      <div><h2>Fiche produit</h2><p>Description, catégories, stock et ajout au panier avec quantité.</p></div>
+    </div>
+    <img src="13-produit.png" alt="Fiche produit côté client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">11</div>
+      <div><h2>Panier</h2><p>Lignes, quantités, sous-total et passage de commande.</p></div>
+    </div>
+    <img src="14-panier.png" alt="Panier du client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">12</div>
+      <div><h2>Mes commandes</h2><p>Historique personnel, statuts et reste à payer.</p></div>
+    </div>
+    <img src="15-mes-commandes.png" alt="Commandes du client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">13</div>
+      <div><h2>Détail d'une commande client</h2><p>Suivi, facture, formulaire de paiement et annulation d'une commande en attente.</p></div>
+    </div>
+    <img src="16-commande-client.png" alt="Détail d'une commande côté client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">14</div>
+      <div><h2>Mes paiements</h2><p>Encaissements et remboursements liés aux commandes du client.</p></div>
+    </div>
+    <img src="17-mes-paiements.png" alt="Paiements du client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">15</div>
+      <div><h2>Profil client</h2><p>Identité, avatar, coordonnées de livraison et mot de passe.</p></div>
+    </div>
+    <img src="18-profil-client.png" alt="Profil du client">
+  </section>
+
+  <section>
+    <div class="cap">
+      <div class="num">16</div>
+      <div><h2>Accès refusé au rôle client</h2><p>Tentative d'ouverture d'une page d'administration : réponse 403.</p></div>
+    </div>
+    <img src="09-user-403.png" alt="Erreur 403 en tant que client">
   </section>
 </main>
 
-<p class="hint">Application en direct : <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> — les visuels produits et les avatars clients sont générés localement.</p>
+<p class="hint">Application en direct : <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> — les visuels produits et les avatars sont générés localement.</p>
 </body>
 </html>

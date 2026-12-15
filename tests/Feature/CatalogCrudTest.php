@@ -133,41 +133,24 @@ class CatalogCrudTest extends TestCase
         $this->assertNotSoftDeleted($product);
     }
 
-    public function test_admin_can_create_a_client(): void
-    {
-        $response = $this->actingAs($this->admin)->post('/clients', [
-            'first_name' => 'Jean',
-            'last_name' => 'Dupont',
-            'phone' => '+33 6 11 22 33 44',
-            'email' => 'jean.dupont@example.com',
-            'city' => 'Paris',
-            'is_active' => 1,
-        ]);
-
-        $client = Client::query()->firstOrFail();
-
-        $response->assertRedirect(route('clients.show', $client));
-        $this->assertSame('Jean Dupont', $client->full_name);
-        $this->assertSame('CLI-0001', $client->code);
-    }
-
-    public function test_admin_can_update_a_client(): void
+    public function test_admin_cannot_create_or_update_client_information(): void
     {
         $client = Client::factory()->create(['first_name' => 'Jean']);
 
-        $response = $this->actingAs($this->admin)->put("/clients/{$client->id}", [
-            'first_name' => 'Paul',
-            'last_name' => $client->last_name,
-            'phone' => $client->phone,
-            'email' => $client->email,
-            'is_active' => 1,
-        ]);
+        $this->actingAs($this->admin)->post('/clients', [
+            'first_name' => 'Jean',
+            'last_name' => 'Dupont',
+            'phone' => '+33 6 11 22 33 44',
+        ])->assertStatus(405);
 
-        $response->assertRedirect(route('clients.show', $client));
-        $this->assertSame('Paul', $client->fresh()->first_name);
+        $this->actingAs($this->admin)->put("/clients/{$client->id}", [
+            'first_name' => 'Paul',
+        ])->assertStatus(405);
+
+        $this->assertSame('Jean', $client->fresh()->first_name);
     }
 
-    public function test_client_without_orders_can_be_deleted(): void
+    public function test_admin_can_delete_a_client_without_orders(): void
     {
         $client = Client::factory()->create();
 
@@ -175,5 +158,16 @@ class CatalogCrudTest extends TestCase
 
         $response->assertRedirect(route('clients.index'));
         $this->assertSoftDeleted($client);
+    }
+
+    public function test_client_with_orders_cannot_be_deleted(): void
+    {
+        $client = Client::factory()->create();
+        \App\Models\Order::factory()->create(['client_id' => $client->id]);
+
+        $response = $this->actingAs($this->admin)->delete("/clients/{$client->id}");
+
+        $response->assertSessionHas('error');
+        $this->assertNotSoftDeleted($client);
     }
 }

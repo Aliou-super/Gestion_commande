@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::query()->updateOrCreate(
+        $demoUser = User::query()->updateOrCreate(
             ['email' => 'user@example.com'],
             [
                 'name' => 'Utilisateur Démo',
@@ -220,15 +220,28 @@ class DatabaseSeeder extends Seeder
 
         $clients = collect($clientsData)->map(function (array $data) {
             return Client::query()->create($data + [
-                'code' => 'CLT-'.str_pad((string) (Client::query()->max('id') + 1), 6, '0', STR_PAD_LEFT),
+                'code' => Client::nextCode(),
                 'notes' => null,
                 'image' => 'images/clients/' . Str::slug($data['first_name'] . ' ' . $data['last_name']) . '.svg',
                 'is_active' => true,
             ]);
         });
 
+        // Fiche client liée au compte de démonstration user@example.com.
+        $demoClient = $demoUser->ensureClient();
+        $demoClient->update([
+            'first_name' => 'Utilisateur',
+            'last_name' => 'Démo',
+            'company' => 'Démo SARL',
+            'phone' => '+33 6 00 00 00 00',
+            'address' => '1 place de la Démo',
+            'city' => 'Paris',
+            'image' => 'images/clients/utilisateur-demo.svg',
+        ]);
+        $clients->push($demoClient);
+
         $scenarios = [
-            ['client' => 0, 'items' => ['PRD-INFO-001' => 1, 'PRD-ACC-001' => 1], 'scenario' => 'delivered_full', 'days' => 21],
+            ['client' => 8, 'items' => ['PRD-INFO-001' => 1, 'PRD-ACC-001' => 1], 'scenario' => 'delivered_full', 'days' => 21],
             ['client' => 1, 'items' => ['PRD-MOB-001' => 2, 'PRD-MOB-002' => 1], 'scenario' => 'delivered_refunded', 'days' => 18],
             ['client' => 2, 'items' => ['PRD-AUD-001' => 1, 'PRD-PAP-001' => 3], 'scenario' => 'shipped_partial', 'days' => 14],
             ['client' => 3, 'items' => ['PRD-INFO-002' => 2], 'scenario' => 'preparing_full', 'days' => 10],
@@ -236,12 +249,13 @@ class DatabaseSeeder extends Seeder
             ['client' => 5, 'items' => ['PRD-INFO-003' => 1], 'scenario' => 'cancelled_refund', 'days' => 6],
             ['client' => 6, 'items' => ['PRD-AUD-002' => 2, 'PRD-PAP-001' => 5], 'scenario' => 'confirmed_unpaid', 'days' => 4],
             ['client' => 7, 'items' => ['PRD-INFO-001' => 1, 'PRD-INFO-002' => 1, 'PRD-AUD-001' => 1], 'scenario' => 'pending', 'days' => 2],
-            ['client' => 0, 'items' => ['PRD-MOB-002' => 1], 'scenario' => 'pending', 'days' => 1],
+            ['client' => 8, 'items' => ['PRD-MOB-002' => 1], 'scenario' => 'confirmed_partial', 'days' => 1],
             ['client' => 2, 'items' => ['PRD-PAP-002' => 4, 'PRD-ACC-001' => 2], 'scenario' => 'cancelled', 'days' => 12],
         ];
 
         foreach ($scenarios as $index => $config) {
             $client = $clients[$config['client']];
+            $creator = $client->user_id ? (User::query()->find($client->user_id) ?? $admin) : $admin;
             $items = [];
 
             foreach ($config['items'] as $reference => $quantity) {
@@ -260,40 +274,40 @@ class DatabaseSeeder extends Seeder
                 'discount' => $index % 4 === 0 ? 20 : 0,
                 'tax' => 0,
                 'notes' => $index === 7 ? 'Livraison au 3e étage, prévoir un créneau le matin.' : null,
-            ], $items, $admin);
+            ], $items, $creator);
 
             match ($config['scenario']) {
                 'confirmed_unpaid' => $orders->confirm($order, $admin),
-                'confirmed_partial' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
-                    $payments->record($confirmed, ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'card', 'paid_at' => now()], $admin);
+                'confirmed_partial' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
+                    $payments->record($confirmed, ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'card', 'paid_at' => now()], $creator);
                 }),
-                'preparing_full' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
+                'preparing_full' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
                     $orders->advance($confirmed, $admin);
-                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $admin);
+                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $creator);
                 }),
-                'shipped_partial' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
-                    $orders->advance($confirmed, $admin);
-                    $orders->advance($confirmed->fresh(), $admin);
-                    $payments->record($confirmed->fresh(), ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'cash', 'paid_at' => now()], $admin);
-                }),
-                'delivered_full' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
+                'shipped_partial' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
                     $orders->advance($confirmed, $admin);
                     $orders->advance($confirmed->fresh(), $admin);
-                    $orders->advance($confirmed->fresh(), $admin);
-                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $admin);
+                    $payments->record($confirmed->fresh(), ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'cash', 'paid_at' => now()], $creator);
                 }),
-                'delivered_refunded' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
+                'delivered_full' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
                     $orders->advance($confirmed, $admin);
                     $orders->advance($confirmed->fresh(), $admin);
                     $orders->advance($confirmed->fresh(), $admin);
-                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $admin);
+                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $creator);
+                }),
+                'delivered_refunded' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
+                    $orders->advance($confirmed, $admin);
+                    $orders->advance($confirmed->fresh(), $admin);
+                    $orders->advance($confirmed->fresh(), $admin);
+                    $payments->record($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now()], $creator);
                     $payments->refund($confirmed->fresh(), ['amount' => (float) $confirmed->total, 'method' => 'transfer', 'paid_at' => now(), 'notes' => 'Remboursement intégral de démonstration.'], $admin);
                 }),
-                'cancelled_refund' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
-                    $payments->record($confirmed, ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'card', 'paid_at' => now()], $admin);
+                'cancelled_refund' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $creator, $admin) {
+                    $payments->record($confirmed, ['amount' => round((float) $confirmed->total / 2, 2), 'method' => 'card', 'paid_at' => now()], $creator);
                     $orders->cancel($confirmed->fresh(), $admin, 'Client injoignable, annulation après encaissement partiel.', true, 'card');
                 }),
-                'cancelled' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $payments, $admin) {
+                'cancelled' => tap($orders->confirm($order, $admin), function ($confirmed) use ($orders, $admin) {
                     $orders->cancel($confirmed, $admin, 'Produit indisponible chez le fournisseur.');
                 }),
                 default => null,

@@ -13,6 +13,7 @@ class ClientFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => null,
             'code' => 'CLT-'.fake()->unique()->numerify('######'),
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
@@ -40,6 +41,16 @@ class ClientFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_active' => false,
+        ]);
+    }
+
+    public function forUser(\App\Models\User $user): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'first_name' => $user->nameParts()[0],
+            'last_name' => $user->nameParts()[1],
         ]);
     }
 }

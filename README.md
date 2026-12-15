@@ -2,7 +2,7 @@
 
 Application web de gestion commerciale développée avec **Laravel 12**, **MySQL/MariaDB**, **Blade**, **Bootstrap 5** et **Eloquent ORM**, dans le cadre de l'exercice pratique n°04.
 
-Elle couvre l'ensemble du cycle de vente : catalogue produits et catégories, fiches clients, commandes multi-produits, paiements et remboursements, mouvements de stock, tableau de bord et facturation.
+L'application distingue deux espaces complémentaires : le **client** parcourt le catalogue, compose son panier, passe ses commandes et effectue ses paiements ; le **fournisseur** (administrateur) gère le catalogue, le stock, valide et livre les commandes. Le tout couvre le cycle de vente complet : produits et catégories, fiches clients, commandes multi-produits, paiements et remboursements, mouvements de stock, tableau de bord et facturation.
 
 ---
 
@@ -30,9 +30,20 @@ Elle couvre l'ensemble du cycle de vente : catalogue produits et catégories, fi
 - Inscription, connexion, déconnexion.
 - Page profil : modification du nom, de l'e-mail et de l'avatar, changement de mot de passe.
 - Réinitialisation du mot de passe par e-mail (lien signé, mail journalisé en local).
-- Deux rôles : `admin` et `user`.
+- Deux rôles : `admin` (fournisseur) et `user` (client).
 - Redirection vers la page demandée après connexion (`intended`).
 - Comptes désactivables (`is_active`) ; un compte suspendu ne peut pas se connecter.
+- Création automatique de la fiche client à l'inscription, puis synchronisation du nom et de l'e-mail.
+
+### Espace client
+
+- Catalogue consultable par catégorie, avec recherche et fiches produit.
+- Panier en session : ajout, modification des quantités, suppression, total recalculé.
+- Transformation du panier en commande `pending` avec prix figés.
+- Suivi de ses seules commandes, de leurs statuts et de leurs factures.
+- Paiement partiel ou complet de ses commandes confirmées, historique dans **Mes paiements**.
+- Annulation possible tant que la commande est encore en attente.
+- Mise à jour autonome des coordonnées de livraison et du profil.
 
 ### Catalogue
 
@@ -44,21 +55,25 @@ Elle couvre l'ensemble du cycle de vente : catalogue produits et catégories, fi
 ### Clients
 
 - Fiche complète : code, nom, société, e-mail, téléphone, adresse, ville, notes, image, état.
+- Fiche créée automatiquement à l'inscription et liée au compte (`clients.user_id`).
+- Le client modifie lui-même ses coordonnées depuis son profil.
+- Le fournisseur consulte les fiches et peut supprimer un client sans commande ; il ne crée ni ne modifie les informations client.
 - Historique des commandes par client.
 
 ### Commandes
 
-- Commande composée de **plusieurs produits** avec quantités.
+- Commande composée de **plusieurs produits** avec quantités, créée par le client depuis son panier.
 - Prix et libellés **figés** dans `order_items` au moment de l'enregistrement.
 - Remise et frais/taxe au niveau de la commande.
 - Cycle de vie : `pending` → `confirmed` → `preparing` → `shipped` → `delivered`, plus `cancelled` et `refunded`.
+- Validation, préparation, expédition, livraison et annulation réservées au fournisseur ; aucune création ni modification manuelle côté admin.
 - Historique des changements de statut (`order_status_histories`).
-- Facture imprimable.
+- Facture imprimable accessible au client propriétaire et au fournisseur.
 
 ### Paiements
 
-- Paiements partiels ou complets, jamais supérieurs au montant dû.
-- Remboursements plafonnés au net réellement encaissé.
+- Paiements partiels ou complets effectués par le client sur ses commandes confirmées, jamais supérieurs au montant dû.
+- Remboursements plafonnés au net réellement encaissé, enregistrés par le fournisseur.
 - Paiements immuables : type `payment` ou `refund`, statut `completed` / `cancelled`.
 - Mise à jour automatique du statut de paiement de la commande (`unpaid`, `partial`, `paid`, `refunded`).
 
@@ -73,9 +88,8 @@ Elle couvre l'ensemble du cycle de vente : catalogue produits et catégories, fi
 
 ### Tableau de bord
 
-- Chiffre d'affaires, montants encaissés et restant dû.
-- Nombre de commandes par statut, produits en alerte.
-- Graphiques (Chart.js local) et dernières commandes.
+- **Fournisseur** : chiffre d'affaires, montants encaissés et restant dû, commandes par statut, produits en alerte, graphiques (Chart.js local) et dernières commandes.
+- **Client** : nombre de commandes, total payé, reste à payer, commandes livrées, derniers paiements et suggestions issues du catalogue.
 
 ---
 
@@ -154,13 +168,13 @@ php artisan migrate:fresh --seed
 
 Cette commande crée le schéma complet puis injecte :
 
-- 2 utilisateurs (admin + user),
+- 2 utilisateurs (admin fournisseur + client démo),
 - 5 catégories,
 - 12 produits avec historique de stock initial,
-- 8 clients,
+- 9 clients (dont la fiche du client de démonstration),
 - 10 commandes couvrant tous les statuts,
-- 8 paiements / remboursements,
-- 32 mouvements de stock.
+- 9 paiements / remboursements,
+- 33 mouvements de stock.
 
 ### 5. Lancer l'application
 
@@ -178,10 +192,10 @@ L'application est disponible sur **http://127.0.0.1:8000**.
 
 | Rôle | E-mail | Mot de passe | Accès |
 |---|---|---|---|
-| **Administrateur** | `admin@example.com` | `Admin@1234` | Lecture + toutes les écritures, validation, paiements, stock |
-| **Utilisateur** | `user@example.com` | `User@1234` | Lecture seule (consultation, facture) |
+| **Fournisseur** | `admin@example.com` | `Admin@1234` | Catalogue, stock, validation et livraison des commandes, clients (lecture/suppression), remboursements |
+| **Client** | `user@example.com` | `User@1234` | Catalogue, panier, commandes, paiements, profil |
 
-Le compte administrateur peut créer d'autres utilisateurs via l'inscription ; les nouveaux inscrits ont le rôle `user` par défaut.
+Le compte client est relié à une fiche client créée automatiquement. Les nouveaux inscrits obtiennent le rôle `user` et peuvent commander immédiatement. Le fournisseur ne crée ni ne modifie les fiches clients : il consulte et supprime uniquement celles qui n'ont aucune commande.
 
 ### Réinitialisation du mot de passe
 
@@ -195,24 +209,21 @@ Le mailer est configuré sur `log` en local. Après une demande de réinitialisa
 
 ## Scénario de démonstration
 
-1. **Connexion admin** avec `admin@example.com` / `Admin@1234`.
-2. **Tableau de bord** : observer le chiffre d'affaires, les encaissements, les commandes par statut et les alertes de stock.
-3. **Catalogue** : consulter un produit, modifier son prix. Créer une catégorie, y rattacher un produit.
-4. **Clients** : créer un client, consulter son historique.
-5. **Nouvelle commande** :
-   - choisir un client ;
-   - ajouter plusieurs produits avec quantités ;
-   - vérifier le calcul en direct (sous-total, remise, taxe, total) ;
-   - enregistrer : la commande est en `pending`, le stock n'est pas encore touché.
-6. **Validation** : cliquer sur « Confirmer ». Le stock est réservé. Tenter de confirmer une commande dont la quantité dépasse le stock : l'opération est refusée et intégralement annulée.
-7. **Paiement partiel** : enregistrer 50 % du total. Le statut de paiement passe à `partial`.
-8. **Paiement complémentaire** : solder la commande. Le statut passe à `paid`.
-9. **Avancement** : `preparing` → `shipped` → `delivered`.
-10. **Facture** : ouvrir la facture imprimable et tester l'impression navigateur.
-11. **Remboursement** : sur une commande livrée, émettre un remboursement partiel ou total.
-12. **Analyse** : afficher les paiements, les remboursements et les mouvements de stock filtrés par produit.
-13. **Annulation** : annuler une commande confirmée ; le stock est restitué et l'historique conservé. Si un paiement a été encaissé, cocher le remboursement.
-14. **Déconnexion**, puis reconnexion avec `user@example.com` / `User@1234` : vérifier que les pages de lecture restent accessibles, mais que les formulaires d'administration renvoient **403**.
+1. **Connexion client** avec `user@example.com` / `User@1234`.
+2. **Mon espace** : observer les commandes, le total payé, le reste à payer et les derniers paiements.
+3. **Catalogue** : filtrer par catégorie, ouvrir une fiche produit et vérifier le stock disponible.
+4. **Panier** : ajouter deux produits, modifier une quantité, puis passer la commande. La commande est créée en `pending`, les prix sont figés, le panier est vidé et aucun stock n'est encore décrémenté.
+5. **Connexion fournisseur** avec `admin@example.com` / `Admin@1234`, puis **Commandes** : ouvrir la commande et cliquer sur **Confirmer**. Le stock est réservé.
+6. **Test de stock insuffisant** : confirmer une commande dont la quantité dépasse le stock ; l'opération est refusée et intégralement annulée.
+7. **Retour client** : ouvrir la commande confirmée et régler un acompte. Le statut de paiement passe à `partial`.
+8. **Paiement complémentaire** : solder la commande ; le statut passe à `paid`.
+9. **Avancement fournisseur** : `preparing` → `shipped` → `delivered`.
+10. **Facture** : ouvrir la facture imprimable depuis l'espace client ou fournisseur.
+11. **Remboursement** : sur une commande livrée, le fournisseur émet un remboursement partiel ou total.
+12. **Annulation** : le client annule une commande encore en attente ; le fournisseur annule une commande confirmée, avec remboursement de l'acompte si nécessaire et restitution du stock.
+13. **Catalogue et stock** : créer une catégorie, y rattacher un produit, enregistrer un mouvement de stock et consulter l'historique filtré.
+14. **Clients** : vérifier que le fournisseur consulte les fiches, ne peut pas les créer ni les modifier, et ne supprime que les clients sans commande.
+15. **Sécurité** : avec le compte client, tenter d'ouvrir `/orders` ou `/products/create` : réponse **403**. Un visiteur non connecté est redirigé vers `/login`, puis renvoyé vers la page demandée.
 
 ---
 
@@ -220,9 +231,9 @@ Le mailer est configuré sur `log` en local. Après une demande de réinitialisa
 
 ### Commandes
 
-- Une commande contient au moins **une ligne produit** ; un même produit ne peut apparaître qu'une fois (les quantités sont additionnées).
+- Une commande est créée par le client depuis son panier ; le fournisseur ne peut ni la créer, ni la modifier, ni la supprimer.
 - Les prix et désignations sont **copiés** dans `order_items` : une modification ultérieure du produit ne change pas l'historique.
-- Une commande en `pending` est modifiable et supprimable tant qu'aucun paiement n'existe.
+- Une commande en `pending` peut être annulée par son client ; une commande validée ne peut être annulée que par le fournisseur.
 - La **confirmation** réserve le stock. Si un seul produit est insuffisant, toute l'opération est annulée (transaction SQL).
 - L'**annulation** restitue le stock déjà réservé et conserve les lignes, paiements et historiques.
 - Une commande annulée n'est jamais supprimée.
@@ -235,9 +246,9 @@ Le mailer est configuré sur `log` en local. Après une demande de réinitialisa
 
 ### Paiements
 
-- Un paiement n'est accepté que sur une commande `confirmed`, `preparing`, `shipped` ou `delivered`.
+- Un paiement est enregistré par le client propriétaire de la commande, uniquement sur une commande `confirmed`, `preparing`, `shipped` ou `delivered`.
 - Le montant ne peut jamais dépasser le **restant dû**.
-- Un remboursement ne peut jamais dépasser le **net encaissé** (paiements − remboursements).
+- Un remboursement ne peut jamais dépasser le **net encaissé** (paiements − remboursements) et est enregistré par le fournisseur.
 - Un remboursement direct n'est autorisé que sur une commande `delivered` ou `cancelled`.
 - L'annulation d'une commande déjà payée exige le remboursement du montant encaissé.
 
@@ -245,8 +256,9 @@ Le mailer est configuré sur `log` en local. Après une demande de réinitialisa
 
 ## Rôles et sécurité
 
-- Middleware `admin` (`EnsureUserIsAdmin`) sur toutes les routes d'écriture.
-- Les routes de lecture sont accessibles à tout utilisateur authentifié.
+- Deux espaces distincts : routes client (`/catalogue`, `/panier`, `/mes-commandes`, `/mes-paiements`) et routes fournisseur (`/orders`, `/products`, `/categories`, `/clients`, `/payments`, `/stock-movements`).
+- Middleware `admin` (`EnsureUserIsAdmin`) sur toutes les routes d'administration et d'écriture fournisseur.
+- Vérifications de propriété côté serveur : un client ne peut consulter, payer, annuler ou imprimer que ses propres commandes.
 - Form Requests pour chaque formulaire : validation centralisée et messages en français.
 - Protection CSRF, hachage `bcrypt`, échappement Blade systématique.
 - Vérification de l'état du compte à la connexion.
@@ -265,7 +277,7 @@ app/
 │   └── Requests/          # Validation des formulaires
 ├── Models/                # Modèles Eloquent et relations
 ├── Providers/             # Directives Blade, service container
-├── Services/              # OrderService, PaymentService, StockService, DashboardService
+├── Services/              # Order, Payment, Stock, Cart, ClientDashboard, Dashboard
 └── Support/               # Money, ReferenceGenerator, ImageUploader
 
 database/
@@ -280,8 +292,11 @@ docs/
 
 resources/views/
 ├── auth/                  # Connexion, inscription, mot de passe
+├── account/               # Commandes et paiements du client
+├── catalogue/ cart/       # Catalogue public-client et panier
 ├── categories/ clients/ products/ orders/ payments/ stock/
-├── dashboard.blade.php
+├── dashboard.blade.php    # Tableau de bord fournisseur
+├── dashboard-client.blade.php
 ├── profile/
 └── layouts/               # Layouts app et guest
 
@@ -306,7 +321,7 @@ php artisan test
 Résultat attendu :
 
 ```
-Tests:  45 passed (207 assertions)
+Tests:  57 passed (266 assertions)
 ```
 
 Fichiers couverts :
@@ -314,8 +329,9 @@ Fichiers couverts :
 | Fichier | Contenu |
 |---|---|
 | `AuthenticationTest` | Inscription, connexion, déconnexion, profil, réinitialisation |
-| `AuthorizationTest` | Lecture autorisée, écriture réservée aux admins (403) |
-| `CatalogCrudTest` | CRUD catégories, produits, clients, archivage |
+| `AuthorizationTest` | Espaces client/fournisseur, écritures réservées aux admins (403) |
+| `CatalogCrudTest` | CRUD catégories et produits, archivage, suppression client encadrée |
+| `ClientJourneyTest` | Catalogue, panier, commandes personnelles, paiements, profil client |
 | `OrderWorkflowTest` | Commande multi-produits, stock, annulation, cycle complet |
 | `PaymentTest` | Paiements partiels/complets, plafonds, remboursements |
 | `StockMovementTest` | Entrées, sorties, ajustements, filtre par produit |
@@ -331,9 +347,9 @@ L'énoncé demande **six livrables**. Ils sont tous présents dans le projet :
 | 1 | Document de conception : MCD, MLD et schéma relationnel | `docs/DOCUMENT_DE_CONCEPTION.md` |
 | 2 | Scripts SQL ou migrations : structure complète de la base | `database/migrations/` et `database/schema.sql` |
 | 3 | Code source : projet Laravel organisé en MVC | `app/`, `resources/views/`, `routes/web.php` |
-| 4 | Application fonctionnelle : produits, clients, commandes, paiements, stocks | `http://127.0.0.1:8000` après `php artisan migrate:fresh --seed` |
+| 4 | Application fonctionnelle : espace client (catalogue, panier, commandes, paiements) et espace fournisseur (produits, stock, validation) | `http://127.0.0.1:8000` après `php artisan migrate:fresh --seed` |
 | 5 | Documentation : fonctionnement et principales règles métier | `docs/DOCUMENTATION.md` |
-| 6 | Démonstration : scénario complet, de la commande à la livraison | `docs/DEMONSTRATION.md` |
+| 6 | Démonstration : scénario complet, du catalogue client à la livraison | `docs/DEMONSTRATION.md` |
 
 Chaque document est disponible en Markdown (source), HTML (consultation) et PDF (impression) :
 
@@ -343,7 +359,7 @@ Chaque document est disponible en Markdown (source), HTML (consultation) et PDF 
 | 5. Documentation | `docs/DOCUMENTATION.md` | `docs/DOCUMENTATION.html` | `docs/DOCUMENTATION.pdf` |
 | 6. Démonstration | `docs/DEMONSTRATION.md` | `docs/DEMONSTRATION.html` | `docs/DEMONSTRATION.pdf` |
 
-La page **`docs/index.html`** centralise les liens et un MCD statique est fourni dans `docs/assets/mcd.svg`.
+La page **`docs/index.html`** centralise les liens, un MCD statique est fourni dans `docs/assets/mcd.svg` et la galerie **`docs/captures/index.html`** présente les captures des deux espaces.
 
 L'export SQL du schéma complet se trouve dans **`database/schema.sql`** (structure MySQL/MariaDB, sans données).
 

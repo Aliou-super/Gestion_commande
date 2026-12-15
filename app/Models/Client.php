@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,6 +15,7 @@ class Client extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'user_id',
         'code',
         'first_name',
         'last_name',
@@ -35,9 +37,26 @@ class Client extends Model
         ];
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public static function nextCode(): string
+    {
+        $next = (int) static::withTrashed()->max('id') + 1;
+
+        do {
+            $code = 'CLT-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
+            $next++;
+        } while (static::withTrashed()->where('code', $code)->exists());
+
+        return $code;
     }
 
     public function getFullNameAttribute(): string

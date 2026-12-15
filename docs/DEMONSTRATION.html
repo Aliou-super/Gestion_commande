@@ -1,4 +1,10 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scénario de démonstration — Gestion Commandes</title><style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scénario de démonstration — Gestion Commandes</title>
+<style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
 * { box-sizing: border-box; }
 body {
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -46,11 +52,29 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .diagram { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
 .diagram img { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
 figcaption { font-size: 9pt; color: #64748b; margin-top: 5px; }
-.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style></head><body><section class="cover"><div class="cover-kicker">Exercice pratique n°04</div><h1>Scénario de démonstration</h1><div class="subtitle">Plateforme de gestion de commandes</div><div class="rule"></div><div class="meta"><div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div><div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div><div><strong>Tests</strong> · 45 tests · 207 assertions</div><div><strong>Version</strong> · Décembre 2026</div></div><div class="badge">Gestion Commandes</div></section><main><p>Ce guide accompagne la présentation de l'application. Il suppose que la base a été initialisée avec :</p>
+.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style>
+</head>
+<body>
+<section class="cover">
+  <div class="cover-kicker">Exercice pratique n°04</div>
+  <h1>Scénario de démonstration</h1>
+  <div class="subtitle">Plateforme de gestion de commandes</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div>
+    <div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div>
+    <div><strong>Tests</strong> · 57 tests · 266 assertions</div>
+    <div><strong>Version</strong> · Décembre 2026</div>
+  </div>
+  <div class="badge">Gestion Commandes</div>
+</section>
+<main>
+<h1>Scénario de démonstration</h1>
+<p>Ce guide accompagne la présentation de l&#39;application. Il suppose que la base a été initialisée avec :</p>
 <pre><code class="language-bash">php artisan migrate:fresh --seed
 php artisan serve
 </code></pre>
-<p>puis que l'application est ouverte sur <strong>http://127.0.0.1:8000</strong>.</p>
+<p>puis que l&#39;application est ouverte sur <strong><a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a></strong>.</p>
 <h2>Comptes utilisés</h2>
 <table>
 <thead>
@@ -58,124 +82,146 @@ php artisan serve
 <th>Rôle</th>
 <th>E-mail</th>
 <th>Mot de passe</th>
+<th>Espace</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>Administrateur</td>
+<tbody><tr>
+<td>Fournisseur (administrateur)</td>
 <td><code>admin@example.com</code></td>
 <td><code>Admin@1234</code></td>
+<td>Catalogue, stock, validation et livraison des commandes, remboursements</td>
 </tr>
 <tr>
-<td>Utilisateur (lecture seule)</td>
+<td>Client</td>
 <td><code>user@example.com</code></td>
 <td><code>User@1234</code></td>
+<td>Catalogue, panier, commandes, paiements et profil</td>
 </tr>
-</tbody>
-</table>
-<hr />
-<h2>Étape 1 — Connexion et tableau de bord</h2>
+</tbody></table>
+<hr>
+<h2>Étape 1 — Connexion client et espace personnel</h2>
 <ol>
-<li>Ouvrir <code>/login</code>, saisir les identifiants administrateur.</li>
-<li>Observer le tableau de bord : chiffre d'affaires, encaissements, restant dû, répartition des commandes, alertes de stock et dernières commandes.</li>
+<li>Ouvrir <code>/login</code> et saisir les identifiants du client (<code>user@example.com</code> / <code>User@1234</code>).</li>
+<li>Observer le tableau de bord <strong>Mon espace</strong> : nombre de commandes, total payé, reste à payer, commandes livrées et derniers paiements.</li>
+<li>Repérer les raccourcis <strong>Parcourir le catalogue</strong> et <strong>Mon panier</strong> dans la bannière.</li>
 </ol>
-<p><strong>À montrer</strong> : les indicateurs sont calculés à partir des commandes non annulées et des paiements complétés.</p>
-<hr />
-<h2>Étape 2 — Catalogue et clients</h2>
+<p><strong>À montrer</strong> : le menu client est limité à son espace (tableau de bord, catalogue, panier, mes commandes, mes paiements, profil). Les écrans d&#39;administration ne sont pas exposés.</p>
+<hr>
+<h2>Étape 2 — Catalogue par catégorie</h2>
 <ol>
-<li>Ouvrir <strong>Produits</strong> : 12 produits, références <code>PRD-…</code>, prix, stocks et badges d'alerte.</li>
-<li>Ouvrir la fiche d'un produit : ses catégories et son historique de mouvements de stock.</li>
-<li>Créer une catégorie « Démonstration » avec une couleur, puis modifier un produit pour l'y rattacher.</li>
-<li>Ouvrir <strong>Clients</strong> : 8 fiches. Créer un nouveau client et vérifier son code généré automatiquement (<code>CLT-……</code>).</li>
+<li>Ouvrir <strong>Catalogue</strong> : les produits actifs sont présentés en cartes avec image, prix, catégorie et état du stock.</li>
+<li>Filtrer par catégorie et effectuer une recherche par nom ou référence.</li>
+<li>Ouvrir la fiche d&#39;un produit : description, catégories, prix, stock disponible et sélecteur de quantité.</li>
+<li>Tenter d&#39;ouvrir un produit archivé (<code>is_active = false</code>) : il n&#39;apparaît pas dans le catalogue.</li>
 </ol>
-<hr />
-<h2>Étape 3 — Créer une commande multi-produits</h2>
+<p><strong>Résultat attendu</strong> : seuls les produits actifs sont visibles ; la fiche produit propose le formulaire <strong>Ajouter à ma commande</strong>.</p>
+<hr>
+<h2>Étape 3 — Panier et création de la commande</h2>
 <ol>
-<li>Cliquer sur <strong>Nouvelle commande</strong>.</li>
-<li>Choisir le client « Camille Martin ».</li>
-<li>Ajouter deux lignes :
+<li>Depuis la fiche produit, ajouter une quantité au panier.</li>
+<li>Ouvrir <strong>Mon panier</strong> : vérifier les lignes, les quantités, le sous-total et le total.</li>
+<li>Modifier une quantité puis retirer une ligne pour montrer le recalcul immédiat.</li>
+<li>Ajouter au moins deux produits différents, puis cliquer sur <strong>Passer la commande</strong>.</li>
+<li>Renseigner éventuellement une note, puis valider.</li>
+</ol>
+<p><strong>Résultat attendu</strong> :</p>
 <ul>
-<li><code>Ordinateur portable Pro 14</code> (<code>PRD-INFO-001</code>), quantité 1 ;</li>
-<li><code>Clavier mécanique compact</code> (<code>PRD-ACC-001</code>), quantité 2.</li>
+<li>la commande est créée au statut <strong>En attente</strong> (<code>pending</code>) avec une référence <code>CMD-…</code> ;</li>
+<li>les prix et libellés sont <strong>figés</strong> dans les lignes de commande ;</li>
+<li>le panier est vidé ;</li>
+<li><strong>aucun stock n&#39;a encore été décrémenté</strong>.</li>
 </ul>
-</li>
-<li>Saisir une remise de <code>20,00 €</code> et une taxe de <code>5,00 €</code>.</li>
-<li>Vérifier le recalcul automatique du sous-total et du total.</li>
-<li>Enregistrer.</li>
-</ol>
-<p><strong>Résultat attendu</strong> : la commande porte une référence <code>CMD-…</code>, est au statut <strong>En attente</strong>, et <strong>aucun stock n'a encore été décrémenté</strong>.</p>
-<hr />
-<h2>Étape 4 — Confirmation et stock</h2>
+<hr>
+<h2>Étape 4 — Validation par le fournisseur et réservation du stock</h2>
 <ol>
-<li>Ouvrir la commande créée, puis cliquer sur <strong>Confirmer</strong>.</li>
-<li>Ouvrir le produit <code>PRD-INFO-001</code> : le stock a baissé de 1 et un mouvement de type <strong>Sortie</strong> lié à la commande apparaît.</li>
-<li>Créer une seconde commande avec une quantité supérieure au stock disponible, puis tenter de la confirmer.</li>
+<li>Se déconnecter, puis se connecter avec <code>admin@example.com</code> / <code>Admin@1234</code>.</li>
+<li>Ouvrir <strong>Commandes</strong> : la nouvelle commande apparaît en attente, avec son client et son total.</li>
+<li>Ouvrir la commande, puis cliquer sur <strong>Confirmer</strong>.</li>
+<li>Ouvrir la fiche du produit concerné : le stock a baissé et un mouvement de type <strong>Sortie</strong> lié à la commande est enregistré.</li>
+<li>Créer un scénario d&#39;échec en confirmant une commande dont la quantité dépasse le stock disponible.</li>
 </ol>
-<p><strong>Résultat attendu</strong> : message d'erreur « Stock insuffisant… », aucune ligne de commande supplémentaire créée, aucun mouvement partiel : la transaction est intégralement annulée.</p>
-<hr />
-<h2>Étape 5 — Paiement partiel puis complet</h2>
+<p><strong>Résultat attendu</strong> : la confirmation réserve le stock de toutes les lignes ; si une seule ligne est insuffisante, la transaction est intégralement annulée (aucun mouvement partiel).</p>
+<hr>
+<h2>Étape 5 — Paiement par le client</h2>
 <ol>
-<li>Sur la commande confirmée, enregistrer un paiement du <strong>montant total ÷ 2</strong> (espèces ou carte).</li>
+<li>Se reconnecter avec le compte client, puis ouvrir <strong>Mes commandes</strong>.</li>
+<li>Ouvrir la commande confirmée et constater que le formulaire de paiement est désormais disponible.</li>
+<li>Régler un acompte (par exemple la moitié du total) par carte bancaire.</li>
 <li>Vérifier que le statut de paiement passe à <strong>Partiel</strong> et que le solde restant est affiché.</li>
-<li>Tenter un paiement supérieur au solde : le serveur le refuse.</li>
-<li>Enregistrer le solde restant.</li>
+<li>Tenter un montant supérieur au reste dû : le serveur refuse.</li>
+<li>Régler le solde restant : le statut passe à <strong>Payé</strong>.</li>
 </ol>
-<p><strong>Résultat attendu</strong> : statut <strong>Payé</strong>, <code>paid_amount = total</code>.</p>
-<hr />
-<h2>Étape 6 — Avancement et facture</h2>
+<p><strong>Résultat attendu</strong> : les paiements sont enregistrés par le client propriétaire de la commande ; un autre client ne peut ni consulter ni payer cette commande (réponse <strong>403</strong>). Le paiement est simulé, sans transaction bancaire réelle.</p>
+<hr>
+<h2>Étape 6 — Préparation, expédition et livraison</h2>
 <ol>
-<li>Faire successivement <strong>Préparer</strong>, <strong>Expédier</strong>, <strong>Livrer</strong> depuis la fiche commande.</li>
-<li>Vérifier que chaque changement apparaît dans l'historique des statuts.</li>
+<li>Revenir sur le compte fournisseur et ouvrir la commande.</li>
+<li>Faire avancer la commande : <strong>Préparer</strong>, puis <strong>Expédier</strong>, puis <strong>Livrer</strong>.</li>
+<li>Vérifier que chaque changement apparaît dans l&#39;historique des statuts et que la date de livraison est renseignée.</li>
 <li>Ouvrir la <strong>facture</strong> : elle reprend les lignes figées, la remise, la taxe, le total et les paiements.</li>
 </ol>
-<hr />
-<h2>Étape 7 — Remboursement</h2>
+<p><strong>Résultat attendu</strong> : le cycle <code>pending → confirmed → preparing → shipped → delivered</code> est tracé ; la facture est accessible au client propriétaire et au fournisseur.</p>
+<hr>
+<h2>Étape 7 — Catalogue, catégories et stock (fournisseur)</h2>
+<ol>
+<li>Ouvrir <strong>Produits</strong> : 12 produits, références <code>PRD-…</code>, prix, stocks et badges d&#39;alerte.</li>
+<li>Créer une catégorie « Démonstration » avec une couleur, puis modifier un produit pour l&#39;y rattacher.</li>
+<li>Ouvrir <strong>Mouvements de stock</strong> : filtrer par produit et par type, puis créer une entrée « Réception fournisseur ».</li>
+<li>Tenter une sortie supérieure au stock : refus, aucun mouvement créé.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : seules les actions du fournisseur modifient le catalogue. Le stock suit exactement <code>stock_before + quantité = stock_after</code>.</p>
+<hr>
+<h2>Étape 8 — Fichier clients (lecture et suppression)</h2>
+<ol>
+<li>Ouvrir <strong>Clients</strong> : 9 fiches, dont le client de démonstration relié au compte <code>user@example.com</code>.</li>
+<li>Ouvrir une fiche : coordonnées, compte associé et historique des commandes.</li>
+<li>Tenter de modifier une fiche : aucune route de création ou de modification n&#39;est exposée (le fournisseur ne saisit pas les informations client).</li>
+<li>Supprimer un client <strong>sans commande</strong> : la fiche est archivée.</li>
+<li>Tenter de supprimer un client <strong>avec commandes</strong> : la suppression est refusée et l&#39;historique est conservé.</li>
+</ol>
+<p><strong>Résultat attendu</strong> : le fournisseur consulte et supprime uniquement les fiches sans commande ; les coordonnées sont renseignées par le client depuis son profil.</p>
+<hr>
+<h2>Étape 9 — Remboursement</h2>
 <ol>
 <li>Sur une commande livrée déjà payée, enregistrer un remboursement partiel.</li>
 <li>Vérifier le nouveau solde net encaissé et le statut <strong>Remboursé</strong> si le montant couvre tout le dû.</li>
 <li>Tenter un remboursement supérieur au net encaissé : refus.</li>
 </ol>
-<hr />
-<h2>Étape 8 — Annulation avec remboursement</h2>
+<p><strong>Résultat attendu</strong> : seuls les remboursements sont enregistrés côté fournisseur ; le client voit l&#39;opération dans <strong>Mes paiements</strong>.</p>
+<hr>
+<h2>Étape 10 — Annulation</h2>
 <ol>
-<li>Ouvrir une commande confirmée ayant reçu un acompte.</li>
-<li>Tenter l'annulation sans cocher le remboursement : le serveur refuse.</li>
-<li>Cocher <strong>Rembourser l'acompte</strong>, indiquer le motif, puis annuler.</li>
+<li>Avec le compte client, ouvrir une commande encore <strong>En attente</strong> et cliquer sur <strong>Annuler la commande</strong> : saisir un motif, confirmer.</li>
+<li>Vérifier que la commande reste consultable au statut <strong>Annulée</strong> avec son motif et son historique.</li>
+<li>Tenter d&#39;annuler une commande déjà confirmée depuis l&#39;espace client : le serveur refuse et invite à contacter le fournisseur.</li>
+<li>Avec le compte fournisseur, annuler une commande confirmée ayant reçu un acompte : cocher <strong>Rembourser l&#39;acompte</strong>, indiquer le motif, puis valider.</li>
 </ol>
-<p><strong>Résultat attendu</strong> : un remboursement est créé, le stock est restitué (mouvement <code>return</code>), la commande reste consultable au statut <strong>Annulée</strong> avec son motif et son historique intact.</p>
-<hr />
-<h2>Étape 9 — Paiements, stocks et filtres</h2>
+<p><strong>Résultat attendu</strong> : le stock réservé est restitué (mouvement <code>return</code>), un remboursement est créé le cas échéant, et l&#39;historique est conservé.</p>
+<hr>
+<h2>Étape 11 — Profil, coordonnées et mot de passe</h2>
 <ol>
-<li>Ouvrir <strong>Paiements</strong> : la liste distingue encaissements et remboursements.</li>
-<li>Ouvrir <strong>Mouvements de stock</strong> : filtrer par produit et par type, puis créer une entrée « Réception fournisseur ».</li>
-<li>Vérifier que le stock du produit suit exactement <code>stock_before + quantité = stock_after</code>.</li>
-<li>Tenter une sortie supérieure au stock : refus, aucun mouvement créé.</li>
-</ol>
-<hr />
-<h2>Étape 10 — Droits d'accès</h2>
-<ol>
-<li>Se déconnecter, puis se connecter avec <code>user@example.com</code> / <code>User@1234</code>.</li>
-<li>Consulter les pages Commandes, Produits, Clients, Paiements, Stocks : tout est lisible.</li>
-<li>Tenter d'ouvrir <code>/products/create</code> ou <code>/orders/create</code> : réponse <strong>403 — Accès refusé</strong>.</li>
-</ol>
-<p><strong>Résultat attendu</strong> : le rôle <code>user</code> ne peut ni créer, ni modifier, ni valider, ni payer.</p>
-<hr />
-<h2>Étape 11 — Profil et mot de passe</h2>
-<ol>
-<li>Ouvrir <strong>Mon profil</strong>, modifier le nom ou l'avatar, enregistrer.</li>
+<li>Avec le compte client, ouvrir <strong>Mon profil</strong>.</li>
+<li>Modifier le nom, l&#39;avatar et les <strong>coordonnées de livraison</strong> (téléphone, adresse, ville), puis enregistrer.</li>
+<li>Vérifier que les nouvelles coordonnées apparaissent sur les commandes.</li>
 <li>Changer le mot de passe, se déconnecter, puis se reconnecter avec le nouveau mot de passe.</li>
 </ol>
-<hr />
+<p><strong>Résultat attendu</strong> : le client met à jour lui-même sa fiche ; le code client et le lien avec le compte restent gérés par l&#39;application.</p>
+<hr>
 <h2>Jeu de données seedé (repères)</h2>
 <ul>
-<li>5 catégories, 12 produits, 8 clients.</li>
-<li>10 commandes couvrant : <code>pending</code>, <code>confirmed</code> (payée / non payée), <code>preparing</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>, <code>refunded</code>.</li>
-<li>8 paiements ou remboursements et 32 mouvements de stock.</li>
+<li>5 catégories, 12 produits, 9 clients.</li>
+<li>10 commandes couvrant : <code>pending</code>, <code>confirmed</code> (payée / non payée / partielle), <code>preparing</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>, <code>refunded</code>.</li>
+<li>9 paiements ou remboursements et 33 mouvements de stock.</li>
+<li>Client de démonstration : <code>user@example.com</code> (fiche <code>Utilisateur Démo</code>, deux commandes, dont une livrée et une partiellement payée).</li>
 <li>Produit en alerte : <code>Webcam Full HD</code> (<code>PRD-INFO-003</code>, stock 5 pour un seuil de 6).</li>
 </ul>
-<hr />
+<hr>
 <h2>Nettoyage</h2>
 <p>Pour rejouer la démonstration depuis un état propre :</p>
 <pre><code class="language-bash">php artisan migrate:fresh --seed
 </code></pre>
-</main><p class="end">Gestion Commandes — exercice pratique n°04</p></body></html>
+
+</main>
+<p class="end">Gestion Commandes — exercice pratique n°04</p>
+</body>
+</html>

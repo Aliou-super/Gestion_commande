@@ -46,6 +46,53 @@
                 </div>
             </div>
 
+            @if ($client)
+                <div class="card mb-3">
+                    <div class="card-header"><i class="bi bi-geo-alt me-2 text-primary"></i>Coordonnées de livraison</div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('profile.client') }}">
+                            @csrf
+                            @method('PATCH')
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Téléphone</label>
+                                    <input type="text" name="phone" id="phone" maxlength="50"
+                                           value="{{ old('phone', $client->phone) }}"
+                                           class="form-control @error('phone') is-invalid @enderror"
+                                           placeholder="01 23 45 67 89">
+                                    @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="city" class="form-label">Ville</label>
+                                    <input type="text" name="city" id="city" maxlength="255"
+                                           value="{{ old('city', $client->city) }}"
+                                           class="form-control @error('city') is-invalid @enderror"
+                                           placeholder="Paris">
+                                    @error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-12">
+                                    <label for="address" class="form-label">Adresse</label>
+                                    <input type="text" name="address" id="address" maxlength="255"
+                                           value="{{ old('address', $client->address) }}"
+                                           class="form-control @error('address') is-invalid @enderror"
+                                           placeholder="12 rue de la Paix">
+                                    @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            <div class="form-text mt-2">
+                                Ces informations apparaissent sur vos commandes et servent à la livraison.
+                                La fiche client <span class="mono">{{ $client->code }}</span> reste gérée par le fournisseur.
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-4">
+                                <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Enregistrer mes coordonnées</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <div class="card">
                 <div class="card-header"><i class="bi bi-shield-lock me-2 text-primary"></i>Changer de mot de passe</div>
                 <div class="card-body">
@@ -122,11 +169,11 @@
                 <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>Droits d’accès</div>
                 <div class="card-body small text-muted">
                     @if ($user->isAdmin())
-                        <p class="mb-2">En tant qu’administrateur, vous pouvez créer et modifier les produits, catégories, clients et commandes, enregistrer les paiements et ajuster les stocks.</p>
-                        <p class="mb-0">Les suppressions sont sécurisées : les données liées à des commandes sont archivées et l’historique reste consultable.</p>
+                        <p class="mb-2">En tant que fournisseur, vous gérez le catalogue (produits, catégories, stock) et le suivi des commandes : validation, préparation, expédition, livraison et remboursements.</p>
+                        <p class="mb-0">Vous ne créez ni ne modifiez les informations client : elles sont renseignées par les clients eux-mêmes. Vous pouvez consulter les fiches et supprimer un client sans commande.</p>
                     @else
-                        <p class="mb-2">Votre compte dispose d’un accès en consultation : vous pouvez consulter les commandes, produits, clients, paiements et mouvements de stock.</p>
-                        <p class="mb-0">Contactez un administrateur pour toute modification de données.</p>
+                        <p class="mb-2">Votre compte client vous permet de parcourir le catalogue, passer des commandes, suivre leur statut et effectuer vos paiements.</p>
+                        <p class="mb-0">Vos coordonnées de livraison et votre mot de passe restent modifiables à tout moment depuis cette page.</p>
                     @endif
                 </div>
             </div>

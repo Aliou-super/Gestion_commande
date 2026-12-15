@@ -34,9 +34,11 @@ class RegisterController extends Controller
             'is_active' => true,
         ]);
 
+        $user->ensureClient();
+
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Bienvenue ! Votre compte a été créé.');
+        return redirect()->route('dashboard')->with('success', 'Bienvenue ! Votre compte client a été créé.');
     }
 }

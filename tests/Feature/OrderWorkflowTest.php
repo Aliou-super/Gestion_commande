@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,6 +19,8 @@ class OrderWorkflowTest extends TestCase
 
     private User $admin;
 
+    private User $clientUser;
+
     private Client $client;
 
     protected function setUp(): void
@@ -25,36 +28,40 @@ class OrderWorkflowTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->admin()->create();
-        $this->client = Client::factory()->create();
+        $this->clientUser = User::factory()->create(['name' => 'Jean Client']);
+        $this->client = Client::factory()->forUser($this->clientUser)->create();
     }
 
-    public function test_admin_can_create_a_multi_product_order(): void
+    public function test_client_can_place_a_multi_product_order_from_the_cart(): void
     {
         $laptop = Product::factory()->create(['price' => 1000, 'stock' => 10]);
         $mouse = Product::factory()->create(['price' => 50, 'stock' => 10]);
 
-        $response = $this->actingAs($this->admin)->post('/orders', [
-            'client_id' => $this->client->id,
-            'order_date' => now()->toDateString(),
-            'discount' => 100,
-            'tax' => 20,
+        $this->actingAs($this->clientUser)
+            ->post('/panier/ajouter', ['product_id' => $laptop->id, 'quantity' => 2])
+            ->assertRedirect(route('cart.index'));
+        $this->actingAs($this->clientUser)
+            ->post('/panier/ajouter', ['product_id' => $mouse->id, 'quantity' => 3])
+            ->assertRedirect(route('cart.index'));
+
+        $response = $this->actingAs($this->clientUser)->post('/panier/commander', [
             'notes' => 'Commande de test',
-            'items' => [
-                ['product_id' => $laptop->id, 'quantity' => 2],
-                ['product_id' => $mouse->id, 'quantity' => 3],
-            ],
         ]);
 
         $order = Order::query()->latest('id')->firstOrFail();
 
-        $response->assertRedirect(route('orders.show', $order));
+        $response->assertRedirect(route('my-orders.show', $order));
         $this->assertSame(OrderStatus::Pending, $order->status);
         $this->assertSame(PaymentStatus::Unpaid, $order->payment_status);
+        $this->assertSame($this->client->id, $order->client_id);
+        $this->assertSame($this->clientUser->id, $order->user_id);
         $this->assertCount(2, $order->items);
         $this->assertEqualsWithDelta(2150.00, (float) $order->subtotal, 0.001);
-        $this->assertEqualsWithDelta(2070.00, (float) $order->total, 0.001);
+        $this->assertEqualsWithDelta(2150.00, (float) $order->total, 0.001);
         $this->assertSame(10, $laptop->fresh()->stock, 'Le stock ne doit pas bouger à la création.');
+        $this->assertSame(10, $mouse->fresh()->stock);
         $this->assertDatabaseCount('payments', 0);
+        $this->assertNull(session('cart'));
     }
 
     public function test_confirming_an_order_reserves_stock(): void
@@ -146,80 +153,69 @@ class OrderWorkflowTest extends TestCase
         $this->assertNotNull($order->fresh()->delivered_at);
     }
 
-    public function test_order_cannot_be_updated_once_confirmed(): void
+    public function test_client_can_cancel_his_pending_order_before_validation(): void
     {
         $product = Product::factory()->create(['stock' => 10]);
         $order = $this->makeOrder([$product->id => 1]);
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/confirm");
 
-        $response = $this->actingAs($this->admin)->get("/orders/{$order->id}/edit");
-
-        $response->assertRedirect(route('orders.show', $order));
-        $response->assertSessionHas('error');
-    }
-
-    public function test_pending_order_can_be_updated(): void
-    {
-        $product = Product::factory()->create(['price' => 100, 'stock' => 10]);
-        $order = $this->makeOrder([$product->id => 1]);
-
-        $response = $this->actingAs($this->admin)->put("/orders/{$order->id}", [
-            'client_id' => $this->client->id,
-            'order_date' => now()->toDateString(),
-            'discount' => 0,
-            'tax' => 0,
-            'items' => [
-                ['product_id' => $product->id, 'quantity' => 3],
-            ],
+        $response = $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/annuler", [
+            'reason' => 'Changement d’avis',
         ]);
 
-        $response->assertRedirect(route('orders.show', $order));
-        $this->assertEqualsWithDelta(300.00, (float) $order->fresh()->total, 0.001);
-        $this->assertSame(3, $order->fresh()->items->first()->quantity);
+        $response->assertRedirect(route('my-orders.show', $order));
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        $this->assertSame('Changement d’avis', $order->fresh()->cancellation_reason);
+        $this->assertSame(10, $product->fresh()->stock);
+        $this->assertDatabaseCount('stock_movements', 0);
     }
 
-    public function test_pending_order_can_be_deleted(): void
-    {
-        $product = Product::factory()->create(['stock' => 10]);
-        $order = $this->makeOrder([$product->id => 1]);
-
-        $response = $this->actingAs($this->admin)->delete("/orders/{$order->id}");
-
-        $response->assertRedirect(route('orders.index'));
-        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
-    }
-
-    public function test_order_cannot_be_deleted_once_confirmed(): void
+    public function test_client_cannot_cancel_a_confirmed_order(): void
     {
         $product = Product::factory()->create(['stock' => 10]);
         $order = $this->makeOrder([$product->id => 1]);
         $this->actingAs($this->admin)->post("/orders/{$order->id}/confirm");
 
-        $response = $this->actingAs($this->admin)->delete("/orders/{$order->id}");
+        $response = $this->actingAs($this->clientUser)
+            ->from(route('my-orders.show', $order))
+            ->post("/mes-commandes/{$order->id}/annuler", ['reason' => 'Trop tard']);
 
+        $response->assertRedirect(route('my-orders.show', $order));
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+        $this->assertSame(OrderStatus::Confirmed, $order->fresh()->status);
+    }
+
+    public function test_client_cannot_cancel_someone_else_order(): void
+    {
+        $product = Product::factory()->create(['stock' => 10]);
+        $order = $this->makeOrder([$product->id => 1]);
+
+        $intruder = User::factory()->create();
+
+        $this->actingAs($intruder)
+            ->post("/mes-commandes/{$order->id}/annuler", ['reason' => 'Je tente'])
+            ->assertForbidden();
+
+        $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
     }
 
     /**
      * @param  array<int, int>  $quantities  product_id => quantity
      */
-    private function makeOrder(array $quantities): Order
+    private function makeOrder(array $quantities, ?User $owner = null): Order
     {
+        $owner ??= $this->clientUser;
+        $client = $owner->ensureClient();
         $items = [];
 
         foreach ($quantities as $productId => $quantity) {
             $items[] = ['product_id' => $productId, 'quantity' => $quantity];
         }
 
-        $this->actingAs($this->admin)->post('/orders', [
-            'client_id' => $this->client->id,
+        return app(OrderService::class)->create([
+            'client_id' => $client->id,
             'order_date' => now()->toDateString(),
             'discount' => 0,
             'tax' => 0,
-            'items' => $items,
-        ])->assertRedirect();
-
-        return Order::query()->latest('id')->firstOrFail();
+        ], $items, $owner);
     }
 }

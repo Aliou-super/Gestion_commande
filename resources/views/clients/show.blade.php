@@ -6,16 +6,18 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <a href="{{ route('clients.index') }}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1"></i> Retour</a>
-        @admin
-            <div class="page-actions">
-                <a href="{{ route('orders.create', ['client_id' => $client->id]) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-receipt me-1"></i> Nouvelle commande</a>
-                <a href="{{ route('clients.edit', $client) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i> Modifier</a>
-                <form method="POST" action="{{ route('clients.destroy', $client) }}" data-confirm="Supprimer ce client ? Il sera archivé.">
-                    @csrf @method('DELETE')
-                    <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i> Supprimer</button>
-                </form>
-            </div>
-        @endadmin
+        <div class="page-actions">
+            @if ($client->user)
+                <span class="badge badge-soft align-self-center">
+                    <i class="bi bi-person-check me-1"></i>Compte : {{ $client->user->email }}
+                </span>
+            @endif
+            <form method="POST" action="{{ route('clients.destroy', $client) }}"
+                  data-confirm="Supprimer ce client ? La suppression est refusée s’il possède des commandes.">
+                @csrf @method('DELETE')
+                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i> Supprimer</button>
+            </form>
+        </div>
     </div>
 
     <div class="row g-3 mb-3">

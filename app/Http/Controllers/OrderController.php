@@ -5,11 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Requests\CancelOrderRequest;
-use App\Http\Requests\StoreOrderRequest;
-use App\Http\Requests\UpdateOrderRequest;
 use App\Models\Client;
 use App\Models\Order;
-use App\Models\Product;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +17,8 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless($request->user()->isAdmin(), 403);
+
         $search = $request->string('search')->trim()->value();
         $status = $request->string('status')->value();
         $paymentStatus = $request->string('payment_status')->value();
@@ -60,25 +59,6 @@ class OrderController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
-    {
-        return view('orders.create', array_merge($this->formData(), [
-            'selectedClientId' => $request->integer('client_id'),
-        ]));
-    }
-
-    public function store(StoreOrderRequest $request, OrderService $orderService): RedirectResponse
-    {
-        $order = $orderService->create(
-            $request->validated(),
-            $request->input('items', []),
-            $request->user()
-        );
-
-        return redirect()->route('orders.show', $order)
-            ->with('success', "Commande {$order->reference} créée en attente. Validez-la pour réserver le stock.");
-    }
-
     public function show(Order $order): View
     {
         $order->load([
@@ -97,11 +77,6 @@ class OrderController extends Controller
             default => null,
         };
 
-        $canPay = in_array($order->status, [
-            OrderStatus::Confirmed, OrderStatus::Preparing,
-            OrderStatus::Shipped, OrderStatus::Delivered,
-        ], true) && $order->remaining_amount > 0;
-
         $canRefund = in_array($order->status, [
             OrderStatus::Delivered, OrderStatus::Cancelled,
         ], true) && (float) $order->paid_amount > 0;
@@ -109,44 +84,10 @@ class OrderController extends Controller
         return view('orders.show', [
             'order' => $order,
             'nextStatus' => $nextStatus,
-            'canPay' => $canPay,
             'canRefund' => $canRefund,
             'canCancel' => $order->canBeCancelled(),
-            'canEdit' => $order->status === OrderStatus::Pending,
             'paymentMethods' => PaymentMethod::options(),
         ]);
-    }
-
-    public function edit(Order $order): View|RedirectResponse
-    {
-        if ($order->status !== OrderStatus::Pending) {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Seule une commande en attente peut être modifiée.');
-        }
-
-        $order->load('items');
-
-        return view('orders.edit', array_merge($this->formData(), ['order' => $order]));
-    }
-
-    public function update(UpdateOrderRequest $request, Order $order, OrderService $orderService): RedirectResponse
-    {
-        $order = $orderService->update(
-            $order,
-            $request->validated(),
-            $request->input('items', []),
-            $request->user()
-        );
-
-        return redirect()->route('orders.show', $order)->with('success', 'Commande mise à jour avec succès.');
-    }
-
-    public function destroy(Order $order, OrderService $orderService): RedirectResponse
-    {
-        $orderService->delete($order);
-
-        return redirect()->route('orders.index')
-            ->with('success', 'Commande en attente supprimée.');
     }
 
     public function confirm(Order $order, OrderService $orderService): RedirectResponse
@@ -181,33 +122,12 @@ class OrderController extends Controller
 
     public function invoice(Order $order): View
     {
+        $user = request()->user();
+
+        abort_unless($user !== null && ($user->isAdmin() || $order->isOwnedBy($user)), 403);
+
         $order->load(['client', 'items', 'payments.user', 'user']);
 
         return view('orders.invoice', ['order' => $order]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formData(): array
-    {
-        $products = Product::query()
-            ->active()
-            ->with('categories')
-            ->orderBy('name')
-            ->get();
-
-        return [
-            'clients' => Client::query()->orderBy('last_name')->orderBy('first_name')->get(),
-            'products' => $products,
-            'productsJson' => $products->map(fn (Product $product) => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'reference' => $product->reference,
-                'price' => (float) $product->price,
-                'stock' => $product->stock,
-                'categories' => $product->categories->pluck('name')->join(', '),
-            ])->values(),
-        ];
     }
 }

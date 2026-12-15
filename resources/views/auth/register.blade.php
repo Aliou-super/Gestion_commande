@@ -4,9 +4,9 @@
 
 @section('content')
     <div class="mb-4">
-        <span class="badge badge-soft mb-2">Nouveau compte</span>
+        <span class="badge badge-soft mb-2">Nouveau compte client</span>
         <h2 class="fw-bold mb-1">Créer un compte</h2>
-        <p class="text-muted mb-0">Les nouveaux comptes disposent d'un accès en consultation.</p>
+        <p class="text-muted mb-0">Parcourez le catalogue, commandez et payez en ligne. Votre fiche client est créée automatiquement.</p>
     </div>
 
     <form method="POST" action="{{ route('register.store') }}" novalidate>

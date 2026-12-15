@@ -109,6 +109,20 @@ class Order extends Model
         return (float) $this->paid_amount >= (float) $this->total;
     }
 
+    public function isOwnedBy(User $user): bool
+    {
+        return $this->user_id === $user->id
+            || ($this->client !== null && $this->client->user_id === $user->id);
+    }
+
+    public function scopeForUser(Builder $query, User $user): Builder
+    {
+        return $query->where(function (Builder $query) use ($user) {
+            $query->where('user_id', $user->id)
+                ->orWhereHas('client', fn (Builder $client) => $client->where('user_id', $user->id));
+        });
+    }
+
     public function canBeCancelled(): bool
     {
         return $this->status->canBeCancelled();

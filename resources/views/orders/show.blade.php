@@ -26,13 +26,6 @@
             <a href="{{ route('orders.invoice', $order) }}" class="btn btn-outline-primary btn-sm">
                 <i class="bi bi-file-earmark-text me-1"></i> Facture
             </a>
-            @admin
-                @if ($canEdit)
-                    <a href="{{ route('orders.edit', $order) }}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-pencil me-1"></i> Modifier
-                    </a>
-                @endif
-            @endadmin
         </div>
     </div>
 
@@ -89,16 +82,6 @@
                             <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
                                 <i class="bi bi-x-circle me-1"></i> Annuler
                             </button>
-                        @endif
-
-                        @if ($order->status === \App\Enums\OrderStatus::Pending)
-                            <form method="POST" action="{{ route('orders.destroy', $order) }}"
-                                  data-confirm="Supprimer définitivement cette commande en attente ?">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-light border text-danger btn-sm" title="Supprimer">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
                         @endif
                     </div>
                 @endadmin
@@ -315,44 +298,7 @@
                     </div>
 
                     @admin
-                        @if ($canPay)
-                            <form method="POST" action="{{ route('orders.payments.store', $order) }}">
-                                @csrf
-                                <div class="small-label mb-2">Encaisser un paiement</div>
-                                <div class="mb-2">
-                                    <label class="form-label">Montant <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.01" min="0.01" max="{{ $order->remaining_amount }}"
-                                               name="amount" value="{{ old('amount', number_format($order->remaining_amount, 2, '.', '')) }}"
-                                               class="form-control mono" required>
-                                        <span class="input-group-text">€</span>
-                                    </div>
-                                </div>
-                                <div class="mb-2">
-                                    <label class="form-label">Moyen de paiement <span class="text-danger">*</span></label>
-                                    <select name="method" class="form-select" required>
-                                        @foreach ($paymentMethods as $value => $label)
-                                            <option value="{{ $value }}" @selected(old('method') === $value)>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="mb-2">
-                                    <label class="form-label">Date</label>
-                                    <input type="datetime-local" name="paid_at" class="form-control"
-                                           value="{{ old('paid_at', now()->format('Y-m-d\TH:i')) }}">
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Note</label>
-                                    <input type="text" name="notes" maxlength="1000" class="form-control" placeholder="Référence, remarque…">
-                                </div>
-                                <button class="btn btn-success w-100">
-                                    <i class="bi bi-check2 me-1"></i> Enregistrer le paiement
-                                </button>
-                            </form>
-                        @endif
-
                         @if ($canRefund)
-                            <div class="{{ $canPay ? 'divider' : '' }}"></div>
                             <form method="POST" action="{{ route('orders.refund', $order) }}"
                                   data-confirm="Confirmer le remboursement ? Il sera enregistré dans l’historique.">
                                 @csrf
@@ -382,14 +328,13 @@
                                     <i class="bi bi-arrow-counterclockwise me-1"></i> Enregistrer le remboursement
                                 </button>
                             </form>
-                        @endif
-
-                        @unless ($canPay || $canRefund)
+                        @else
                             <div class="text-muted small">
                                 <i class="bi bi-info-circle me-1"></i>
-                                Aucune opération de paiement n’est disponible pour ce statut.
+                                Les paiements sont enregistrés par le client depuis son espace. Seuls les remboursements
+                                peuvent être effectués ici, une fois la commande livrée ou annulée.
                             </div>
-                        @endunless
+                        @endif
                     @endadmin
                 </div>
             </div>

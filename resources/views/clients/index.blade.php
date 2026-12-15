@@ -7,11 +7,8 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h2 class="h5 fw-bold mb-1">Fichier clients</h2>
-            <p class="text-muted small mb-0">Un client peut passer plusieurs commandes.</p>
+            <p class="text-muted small mb-0">Les fiches sont créées automatiquement à l’inscription. Vous pouvez consulter et supprimer les clients sans commande.</p>
         </div>
-        @admin
-            <a href="{{ route('clients.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Nouveau client</a>
-        @endadmin
     </div>
 
     <div class="row g-3 mb-3">
@@ -71,13 +68,11 @@
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <a href="{{ route('clients.show', $client) }}" class="btn btn-sm btn-light border"><i class="bi bi-eye"></i></a>
-                                    @admin
-                                        <a href="{{ route('clients.edit', $client) }}" class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('clients.destroy', $client) }}" data-confirm="Supprimer ce client ? Il sera archivé.">
-                                            @csrf @method('DELETE')
-                                            <button class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash"></i></button>
-                                        </form>
-                                    @endadmin
+                                    <form method="POST" action="{{ route('clients.destroy', $client) }}"
+                                          data-confirm="Supprimer ce client ? La suppression est refusée s’il possède des commandes.">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

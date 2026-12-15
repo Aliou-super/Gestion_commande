@@ -12,10 +12,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 @admin
-                    <a href="{{ route('orders.create') }}" class="btn btn-light btn-sm">
-                        <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
-                    </a>
-                    <a href="{{ route('stock.create') }}" class="btn btn-outline-light btn-sm">
+                    <a href="{{ route('stock.create') }}" class="btn btn-light btn-sm">
                         <i class="bi bi-box-arrow-in-down me-1"></i> Mouvement de stock
                     </a>
                 @endadmin

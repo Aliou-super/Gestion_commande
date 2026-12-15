@@ -12,7 +12,10 @@
     @stack('styles')
 </head>
 <body class="app-body">
-@php($currentUser = auth()->user())
+@php
+    $currentUser = auth()->user();
+    $cartCount = $currentUser->isAdmin() ? 0 : app(\App\Services\CartService::class)->count();
+@endphp
 <div class="app-shell">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -25,38 +28,62 @@
             </span>
         </a>
 
-        <div class="side-label">Pilotage</div>
-        <a href="{{ route('dashboard') }}" class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <i class="bi bi-grid-1x2"></i> Tableau de bord
-        </a>
-
-        <div class="side-label">Commercial</div>
-        <a href="{{ route('orders.index') }}" class="side-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
-            <i class="bi bi-receipt"></i> Commandes
-        </a>
-        <a href="{{ route('payments.index') }}" class="side-link {{ request()->routeIs('payments.*') ? 'active' : '' }}">
-            <i class="bi bi-credit-card"></i> Paiements
-        </a>
-        <a href="{{ route('clients.index') }}" class="side-link {{ request()->routeIs('clients.*') ? 'active' : '' }}">
-            <i class="bi bi-people"></i> Clients
-        </a>
-
-        <div class="side-label">Catalogue & stock</div>
-        <a href="{{ route('products.index') }}" class="side-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
-            <i class="bi bi-box-seam"></i> Produits
-        </a>
-        <a href="{{ route('categories.index') }}" class="side-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-            <i class="bi bi-tags"></i> Catégories
-        </a>
-        <a href="{{ route('stock.index') }}" class="side-link {{ request()->routeIs('stock.*') ? 'active' : '' }}">
-            <i class="bi bi-arrow-left-right"></i> Mouvements de stock
-        </a>
-
-        @admin
-            <a href="{{ route('orders.create') }}" class="side-cta">
-                <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
+        @if ($currentUser->isAdmin())
+            <div class="side-label">Pilotage</div>
+            <a href="{{ route('dashboard') }}" class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord
             </a>
-        @endadmin
+
+            <div class="side-label">Commercial</div>
+            <a href="{{ route('orders.index') }}" class="side-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
+                <i class="bi bi-receipt"></i> Commandes
+            </a>
+            <a href="{{ route('payments.index') }}" class="side-link {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+                <i class="bi bi-credit-card"></i> Paiements
+            </a>
+            <a href="{{ route('clients.index') }}" class="side-link {{ request()->routeIs('clients.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i> Clients
+            </a>
+
+            <div class="side-label">Catalogue & stock</div>
+            <a href="{{ route('products.index') }}" class="side-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
+                <i class="bi bi-box-seam"></i> Produits
+            </a>
+            <a href="{{ route('categories.index') }}" class="side-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                <i class="bi bi-tags"></i> Catégories
+            </a>
+            <a href="{{ route('stock.index') }}" class="side-link {{ request()->routeIs('stock.*') ? 'active' : '' }}">
+                <i class="bi bi-arrow-left-right"></i> Mouvements de stock
+            </a>
+
+            <a href="{{ route('products.create') }}" class="side-cta">
+                <i class="bi bi-plus-lg me-1"></i> Nouveau produit
+            </a>
+        @else
+            <div class="side-label">Mon espace</div>
+            <a href="{{ route('dashboard') }}" class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord
+            </a>
+            <a href="{{ route('catalogue.index') }}" class="side-link {{ request()->routeIs('catalogue.*') ? 'active' : '' }}">
+                <i class="bi bi-shop"></i> Catalogue
+            </a>
+            <a href="{{ route('cart.index') }}" class="side-link {{ request()->routeIs('cart.*') ? 'active' : '' }}">
+                <i class="bi bi-basket"></i> Mon panier
+                @if ($cartCount > 0)
+                    <span class="side-badge">{{ $cartCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('my-orders.index') }}" class="side-link {{ request()->routeIs('my-orders.*') ? 'active' : '' }}">
+                <i class="bi bi-bag-check"></i> Mes commandes
+            </a>
+            <a href="{{ route('my-payments.index') }}" class="side-link {{ request()->routeIs('my-payments.*') ? 'active' : '' }}">
+                <i class="bi bi-credit-card"></i> Mes paiements
+            </a>
+
+            <a href="{{ route('catalogue.index') }}" class="side-cta">
+                <i class="bi bi-bag-plus me-1"></i> Passer une commande
+            </a>
+        @endif
 
         <div class="side-label">Compte</div>
         <a href="{{ route('profile.edit') }}" class="side-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">

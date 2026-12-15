@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,6 +20,8 @@ class PaymentTest extends TestCase
 
     private User $admin;
 
+    private User $clientUser;
+
     private Client $client;
 
     protected function setUp(): void
@@ -26,23 +29,24 @@ class PaymentTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->admin()->create();
-        $this->client = Client::factory()->create();
+        $this->clientUser = User::factory()->create(['name' => 'Client Payeur']);
+        $this->client = Client::factory()->forUser($this->clientUser)->create();
     }
 
-    public function test_partial_then_full_payment_updates_order_status(): void
+    public function test_client_can_pay_partially_then_fully(): void
     {
         $order = $this->confirmedOrder(total: 200);
 
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 80,
             'method' => 'cash',
-        ])->assertRedirect(route('orders.show', $order));
+        ])->assertRedirect(route('my-orders.show', $order));
 
         $order->refresh();
         $this->assertEqualsWithDelta(80.00, (float) $order->paid_amount, 0.001);
         $this->assertSame(PaymentStatus::Partial, $order->payment_status);
 
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 120,
             'method' => 'card',
         ]);
@@ -58,7 +62,7 @@ class PaymentTest extends TestCase
     {
         $order = $this->confirmedOrder(total: 100);
 
-        $response = $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $response = $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 150,
             'method' => 'cash',
         ]);
@@ -72,7 +76,7 @@ class PaymentTest extends TestCase
     {
         $order = $this->pendingOrder(total: 100);
 
-        $response = $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $response = $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 20,
             'method' => 'cash',
         ]);
@@ -81,11 +85,25 @@ class PaymentTest extends TestCase
         $this->assertDatabaseCount('payments', 0);
     }
 
+    public function test_client_cannot_pay_someone_else_order(): void
+    {
+        $order = $this->confirmedOrder(total: 100);
+
+        $intruder = User::factory()->create();
+
+        $this->actingAs($intruder)->post("/mes-commandes/{$order->id}/paiement", [
+            'amount' => 20,
+            'method' => 'cash',
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('payments', 0);
+    }
+
     public function test_cancelling_a_paid_order_requires_refund_then_refunds(): void
     {
         $order = $this->confirmedOrder(total: 100);
 
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 40,
             'method' => 'cash',
         ]);
@@ -122,7 +140,7 @@ class PaymentTest extends TestCase
         $order = $this->confirmedOrder(total: 150);
         $this->deliverOrder($order);
 
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 150,
             'method' => 'transfer',
         ]);
@@ -147,7 +165,7 @@ class PaymentTest extends TestCase
         $order = $this->confirmedOrder(total: 100);
         $this->deliverOrder($order);
 
-        $this->actingAs($this->admin)->post("/orders/{$order->id}/payments", [
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
             'amount' => 60,
             'method' => 'cash',
         ]);
@@ -161,21 +179,34 @@ class PaymentTest extends TestCase
         $this->assertSame(0, Payment::query()->where('type', PaymentType::Refund)->count());
     }
 
+    public function test_client_cannot_record_a_refund(): void
+    {
+        $order = $this->confirmedOrder(total: 100);
+        $this->actingAs($this->clientUser)->post("/mes-commandes/{$order->id}/paiement", [
+            'amount' => 100,
+            'method' => 'cash',
+        ]);
+
+        $this->actingAs($this->clientUser)->post("/orders/{$order->id}/refund", [
+            'amount' => 100,
+            'method' => 'cash',
+        ])->assertForbidden();
+
+        $this->assertSame(0, Payment::query()->where('type', PaymentType::Refund)->count());
+    }
+
     private function pendingOrder(float $total): Order
     {
         $product = Product::factory()->create(['price' => $total, 'stock' => 10]);
 
-        $this->actingAs($this->admin)->post('/orders', [
+        return app(OrderService::class)->create([
             'client_id' => $this->client->id,
             'order_date' => now()->toDateString(),
             'discount' => 0,
             'tax' => 0,
-            'items' => [
-                ['product_id' => $product->id, 'quantity' => 1],
-            ],
-        ])->assertRedirect();
-
-        return Order::query()->latest('id')->firstOrFail();
+        ], [
+            ['product_id' => $product->id, 'quantity' => 1],
+        ], $this->clientUser);
     }
 
     private function confirmedOrder(float $total): Order

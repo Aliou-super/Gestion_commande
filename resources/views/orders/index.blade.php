@@ -18,11 +18,9 @@
             <h2 class="h5 fw-bold mb-1">Toutes les commandes</h2>
             <p class="text-muted small mb-0">Filtrez par statut, paiement, client ou période.</p>
         </div>
-        @admin
-            <a href="{{ route('orders.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> Nouvelle commande
-            </a>
-        @endadmin
+        <a href="{{ route('products.index') }}" class="btn btn-light border">
+            <i class="bi bi-box-seam me-1"></i> Gérer le catalogue
+        </a>
     </div>
 
     <div class="row g-3 mb-3">
@@ -150,11 +148,6 @@
                                 <div class="d-inline-flex gap-1">
                                     <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-light border" title="Voir"><i class="bi bi-eye"></i></a>
                                     <a href="{{ route('orders.invoice', $order) }}" class="btn btn-sm btn-light border" title="Facture"><i class="bi bi-file-earmark-text"></i></a>
-                                    @admin
-                                        @if ($order->status === \App\Enums\OrderStatus::Pending)
-                                            <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-light border" title="Modifier"><i class="bi bi-pencil"></i></a>
-                                        @endif
-                                    @endadmin
                                 </div>
                             </td>
                         </tr>

@@ -30,6 +30,8 @@ La base de données doit donc être **normalisée**, **transactionnelle** et **a
 | remember_token | VARCHAR(100) NULL | Session persistante |
 | created_at / updated_at | TIMESTAMP | Audit |
 
+Un utilisateur `user` possède au plus une fiche client (`users.id ← clients.user_id`). Un utilisateur `admin` n'a pas de fiche client.
+
 ### 2.2 Catégories (`categories`)
 
 | Attribut | Type | Rôle |
@@ -69,6 +71,7 @@ La base de données doit donc être **normalisée**, **transactionnelle** et **a
 | Attribut | Type | Rôle |
 |---|---|---|
 | id | BIGINT UNSIGNED PK | Identifiant |
+| user_id | BIGINT UNSIGNED FK → users NULL | Compte client associé (unique) |
 | code | VARCHAR(255) UNIQUE | Code client |
 | first_name | VARCHAR(255) | Prénom |
 | last_name | VARCHAR(255) | Nom |
@@ -178,9 +181,10 @@ La base de données doit donc être **normalisée**, **transactionnelle** et **a
 ```mermaid
 erDiagram
     USER ||--o{ ORDER : "crée"
-    USER ||--o{ PAYMENT : "encaisse"
+    USER ||--o{ PAYMENT : "paie"
     USER ||--o{ STOCK_MOVEMENT : "effectue"
     USER ||--o{ ORDER_STATUS_HISTORY : "trace"
+    USER ||--o| CLIENT : "possède un compte"
 
     CLIENT ||--o{ ORDER : "passe"
     ORDER ||--|{ ORDER_ITEM : "contient"
@@ -202,6 +206,7 @@ erDiagram
     }
     CLIENT {
         bigint id PK
+        bigint user_id FK
         string code UK
         string first_name
         string last_name
@@ -277,6 +282,7 @@ erDiagram
 | Relation | Cardinalité | Justification |
 |---|---|---|
 | Client → Commande | 1,N | Un client peut commander plusieurs fois ; une commande n'a qu'un client. |
+| Utilisateur ↔ Client | 1,1 (côté client) | Un compte `user` possède au plus une fiche client ; une fiche peut exister sans compte (données historiques). |
 | Commande → Ligne | 1,N (au moins 1) | Une commande sans ligne n'a aucun sens commercial. |
 | Produit → Ligne | 1,N | Un produit peut être vendu dans plusieurs commandes ; une ligne désigne un seul produit. |
 | Produit ↔ Catégorie | N,N | Un produit peut appartenir à plusieurs catégories et une catégorie regroupe plusieurs produits (table pivot). |
@@ -297,8 +303,8 @@ sessions (id PK, user_id, ip_address, user_agent, payload, last_activity)
 categories (id PK, name, slug UNIQUE, description, color, is_active,
             created_at, updated_at)
 
-clients (id PK, code UNIQUE, first_name, last_name, company, email UNIQUE,
-         phone, address, city, notes, image, is_active, deleted_at,
+clients (id PK, user_id FK NULL, code UNIQUE, first_name, last_name, company,
+         email UNIQUE, phone, address, city, notes, image, is_active, deleted_at,
          created_at, updated_at)
 
 products (id PK, reference UNIQUE, name, slug UNIQUE, description, price,
@@ -330,9 +336,10 @@ order_status_histories (id PK, order_id FK, user_id FK, from_status, to_status,
 ## 5. Schéma relationnel
 
 ```text
-CLIENT (id, code, first_name, last_name, company, email, phone, address, city,
+CLIENT (id, user_id, code, first_name, last_name, company, email, phone, address, city,
         notes, image, is_active, deleted_at, created_at, updated_at)
         PK = id ; UQ = code, email
+        FK user_id → USER(id) ON DELETE SET NULL
 
 CATEGORY (id, name, slug, description, color, is_active, created_at, updated_at)
         PK = id ; UQ = slug
@@ -400,8 +407,10 @@ ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
 | 10 | Une annulation conserve l'historique. | Aucune suppression : statut `cancelled`, motif, date, historique d'état et remboursements conservés. |
 | 11 | Le stock est restitué à l'annulation d'une commande réservée. | `OrderService::cancel()` crée des mouvements `return`. |
 | 12 | Les opérations multi-tables sont atomiques. | `DB::transaction` + `lockForUpdate` pour commandes, paiements et stock. |
-| 13 | Seul l'administrateur modifie les données. | Middleware `admin` sur toutes les routes d'écriture. |
-| 14 | Les données historiques ne sont jamais perdues. | `softDeletes` sur produits/clients, FK `RESTRICT`, pas de suppression des commandes payées. |
+| 13 | Seul l'administrateur gère le catalogue, le stock et la validation des commandes. | Middleware `admin` sur les routes d'administration ; le client ne dispose que de son catalogue, de son panier et de ses propres commandes. |
+| 14 | Les données historiques ne sont jamais perdues. | `softDeletes` sur produits/clients, FK `RESTRICT`, pas de suppression des commandes. |
+| 15 | Un client n'accède qu'à ses propres commandes, paiements et factures. | `Order::isOwnedBy()` et vérification de propriété dans `MyOrderController` et `PaymentController` ; `StorePaymentRequest` refuse un tiers. |
+| 16 | Le fournisseur ne saisit pas les informations client. | Aucune route `clients.create/store/edit/update` ; seules `index`, `show` et `destroy` (sans commande) sont exposées. |
 
 ## 7. Cycle de vie d'une commande
 
@@ -412,7 +421,7 @@ pending ──validation──> confirmed ──préparation──> preparing �
                                    (restitution du stock)                      
 ```
 
-- `pending` : commande saisie, **aucun impact sur le stock**.
+- `pending` : commande créée par le client, **aucun impact sur le stock** ; le client peut encore l'annuler.
 - `confirmed` : stock réservé (mouvements `out`), uniquement si le stock est suffisant.
 - `preparing`, `shipped` : avancement logistique.
 - `delivered` : livraison finale ; annulation impossible, seul un remboursement est possible.

@@ -1,4 +1,10 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Document de conception — Gestion Commandes</title><style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document de conception — Gestion Commandes</title>
+<style>@page { size: A4; margin: 20mm 16mm 18mm 16mm; }
 * { box-sizing: border-box; }
 body {
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -46,16 +52,34 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .diagram { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
 .diagram img { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
 figcaption { font-size: 9pt; color: #64748b; margin-top: 5px; }
-.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style></head><body><section class="cover"><div class="cover-kicker">Exercice pratique n°04</div><h1>Document de conception</h1><div class="subtitle">Plateforme de gestion de commandes</div><div class="rule"></div><div class="meta"><div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div><div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div><div><strong>Tests</strong> · 45 tests · 207 assertions</div><div><strong>Version</strong> · Décembre 2026</div></div><div class="badge">Gestion Commandes</div></section><main><h2>1. Analyse du problème</h2>
-<p>L'entreprise gère aujourd'hui ses commandes dans des cahiers et ses stocks dans des fichiers Excel.
+.end { margin-top: 24px; text-align: center; color: #94a3b8; font-size: 9pt; }</style>
+</head>
+<body>
+<section class="cover">
+  <div class="cover-kicker">Exercice pratique n°04</div>
+  <h1>Document de conception</h1>
+  <div class="subtitle">Plateforme de gestion de commandes</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <div><strong>Stack</strong> · PHP 8.2 · Laravel 12 · MySQL/MariaDB</div>
+    <div><strong>Interface</strong> · Blade · Bootstrap 5 · Chart.js</div>
+    <div><strong>Tests</strong> · 57 tests · 266 assertions</div>
+    <div><strong>Version</strong> · Décembre 2026</div>
+  </div>
+  <div class="badge">Gestion Commandes</div>
+</section>
+<main>
+<h1>Document de conception — Plateforme de gestion de commandes</h1>
+<h2>1. Analyse du problème</h2>
+<p>L&#39;entreprise gère aujourd&#39;hui ses commandes dans des cahiers et ses stocks dans des fichiers Excel.
 Les principaux risques identifiés sont :</p>
 <ul>
 <li>la ressaisie et donc la duplication des informations (clients, produits, prix) ;</li>
 <li>la vente de produits indisponibles ;</li>
-<li>la perte de la valeur historique d'un prix lorsqu'il change ;</li>
-<li>l'impossibilité de savoir qui a payé quoi et quand ;</li>
-<li>l'absence de traçabilité des mouvements de stock ;</li>
-<li>la perte d'information lors d'une annulation ou d'un remboursement.</li>
+<li>la perte de la valeur historique d&#39;un prix lorsqu&#39;il change ;</li>
+<li>l&#39;impossibilité de savoir qui a payé quoi et quand ;</li>
+<li>l&#39;absence de traçabilité des mouvements de stock ;</li>
+<li>la perte d&#39;information lors d&#39;une annulation ou d&#39;un remboursement.</li>
 </ul>
 <p>La base de données doit donc être <strong>normalisée</strong>, <strong>transactionnelle</strong> et <strong>auditable</strong>.</p>
 <h2>2. Entités et attributs</h2>
@@ -68,8 +92,7 @@ Les principaux risques identifiés sont :</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -92,7 +115,7 @@ Les principaux risques identifiés sont :</p>
 <tr>
 <td>role</td>
 <td>ENUM(<code>admin</code>, <code>user</code>)</td>
-<td>Droits d'accès</td>
+<td>Droits d&#39;accès</td>
 </tr>
 <tr>
 <td>is_active</td>
@@ -102,7 +125,7 @@ Les principaux risques identifiés sont :</p>
 <tr>
 <td>avatar</td>
 <td>VARCHAR(255) NULL</td>
-<td>Chemin de l'avatar</td>
+<td>Chemin de l&#39;avatar</td>
 </tr>
 <tr>
 <td>remember_token</td>
@@ -114,8 +137,8 @@ Les principaux risques identifiés sont :</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
+<p>Un utilisateur <code>user</code> possède au plus une fiche client (<code>users.id ← clients.user_id</code>). Un utilisateur <code>admin</code> n&#39;a pas de fiche client.</p>
 <h3>2.2 Catégories (<code>categories</code>)</h3>
 <table>
 <thead>
@@ -125,8 +148,7 @@ Les principaux risques identifiés sont :</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -149,7 +171,7 @@ Les principaux risques identifiés sont :</p>
 <tr>
 <td>color</td>
 <td>VARCHAR(20) NULL</td>
-<td>Couleur d'affichage</td>
+<td>Couleur d&#39;affichage</td>
 </tr>
 <tr>
 <td>is_active</td>
@@ -161,8 +183,7 @@ Les principaux risques identifiés sont :</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3>2.3 Produits (<code>products</code>)</h3>
 <table>
 <thead>
@@ -172,8 +193,7 @@ Les principaux risques identifiés sont :</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -206,7 +226,7 @@ Les principaux risques identifiés sont :</p>
 <tr>
 <td>cost_price</td>
 <td>DECIMAL(12,2) NULL</td>
-<td>Prix d'achat (marge)</td>
+<td>Prix d&#39;achat (marge)</td>
 </tr>
 <tr>
 <td>stock</td>
@@ -216,7 +236,7 @@ Les principaux risques identifiés sont :</p>
 <tr>
 <td>stock_alert</td>
 <td>INTEGER UNSIGNED</td>
-<td>Seuil d'alerte</td>
+<td>Seuil d&#39;alerte</td>
 </tr>
 <tr>
 <td>image</td>
@@ -238,10 +258,9 @@ Les principaux risques identifiés sont :</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <blockquote>
-<p>Le stock est une <strong>donnée dérivée</strong> de l'historique des mouvements. Il est conservé sur le produit
+<p>Le stock est une <strong>donnée dérivée</strong> de l&#39;historique des mouvements. Il est conservé sur le produit
 pour des raisons de performance, mais il est toujours mis à jour dans la même transaction que le
 mouvement de stock correspondant.</p>
 </blockquote>
@@ -254,11 +273,15 @@ mouvement de stock correspondant.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>BIGINT UNSIGNED FK → users NULL</td>
+<td>Compte client associé (unique)</td>
 </tr>
 <tr>
 <td>code</td>
@@ -325,8 +348,7 @@ mouvement de stock correspondant.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3>2.5 Commandes (<code>orders</code>)</h3>
 <table>
 <thead>
@@ -336,8 +358,7 @@ mouvement de stock correspondant.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -415,12 +436,12 @@ mouvement de stock correspondant.</p>
 <tr>
 <td>cancelled_at</td>
 <td>TIMESTAMP NULL</td>
-<td>Date d'annulation</td>
+<td>Date d&#39;annulation</td>
 </tr>
 <tr>
 <td>cancellation_reason</td>
 <td>TEXT NULL</td>
-<td>Motif d'annulation</td>
+<td>Motif d&#39;annulation</td>
 </tr>
 <tr>
 <td>notes</td>
@@ -432,8 +453,7 @@ mouvement de stock correspondant.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3>2.6 Lignes de commande (<code>order_items</code>)</h3>
 <table>
 <thead>
@@ -443,8 +463,7 @@ mouvement de stock correspondant.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -494,11 +513,10 @@ mouvement de stock correspondant.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <blockquote>
-<p>Contrainte d'unicité <code>(order_id, product_id)</code> : un produit n'apparaît qu'une seule fois par commande,
-les quantités sont cumulées. Les copies de nom, référence et prix garantissent l'historique même si
+<p>Contrainte d&#39;unicité <code>(order_id, product_id)</code> : un produit n&#39;apparaît qu&#39;une seule fois par commande,
+les quantités sont cumulées. Les copies de nom, référence et prix garantissent l&#39;historique même si
 le produit change ou est archivé.</p>
 </blockquote>
 <h3>2.7 Paiements (<code>payments</code>)</h3>
@@ -510,8 +528,7 @@ le produit change ou est archivé.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -554,7 +571,7 @@ le produit change ou est archivé.</p>
 <tr>
 <td>paid_at</td>
 <td>DATETIME</td>
-<td>Date de l'opération</td>
+<td>Date de l&#39;opération</td>
 </tr>
 <tr>
 <td>notes</td>
@@ -566,11 +583,10 @@ le produit change ou est archivé.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <blockquote>
 <p>Un remboursement est un enregistrement de type <code>refund</code>. Le montant net encaissé vaut
-<code>Σ paiements complétés − Σ remboursements complétés</code>. Aucun enregistrement n'est supprimé.</p>
+<code>Σ paiements complétés − Σ remboursements complétés</code>. Aucun enregistrement n&#39;est supprimé.</p>
 </blockquote>
 <h3>2.8 Mouvements de stock (<code>stock_movements</code>)</h3>
 <table>
@@ -581,8 +597,7 @@ le produit change ou est archivé.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -637,8 +652,7 @@ le produit change ou est archivé.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3>2.9 Historique des états (<code>order_status_histories</code>)</h3>
 <table>
 <thead>
@@ -648,8 +662,7 @@ le produit change ou est archivé.</p>
 <th>Rôle</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>id</td>
 <td>BIGINT UNSIGNED PK</td>
 <td>Identifiant</td>
@@ -684,8 +697,7 @@ le produit change ou est archivé.</p>
 <td>TIMESTAMP</td>
 <td>Audit</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h2>3. MCD (modèle conceptuel de données)</h2>
 <figure class="diagram"><img src="assets/mcd.svg" alt="Modèle conceptuel de données"><figcaption>Modèle conceptuel de données (MCD) — diagramme statique</figcaption></figure>
 <h3>Cardinalités justifiées</h3>
@@ -697,16 +709,20 @@ le produit change ou est archivé.</p>
 <th>Justification</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>Client → Commande</td>
 <td>1,N</td>
-<td>Un client peut commander plusieurs fois ; une commande n'a qu'un client.</td>
+<td>Un client peut commander plusieurs fois ; une commande n&#39;a qu&#39;un client.</td>
+</tr>
+<tr>
+<td>Utilisateur ↔ Client</td>
+<td>1,1 (côté client)</td>
+<td>Un compte <code>user</code> possède au plus une fiche client ; une fiche peut exister sans compte (données historiques).</td>
 </tr>
 <tr>
 <td>Commande → Ligne</td>
 <td>1,N (au moins 1)</td>
-<td>Une commande sans ligne n'a aucun sens commercial.</td>
+<td>Une commande sans ligne n&#39;a aucun sens commercial.</td>
 </tr>
 <tr>
 <td>Produit → Ligne</td>
@@ -729,17 +745,16 @@ le produit change ou est archivé.</p>
 <td>Chaque entrée/sortie est historisée.</td>
 </tr>
 <tr>
-<td>Commande → Historique d'état</td>
+<td>Commande → Historique d&#39;état</td>
 <td>1,N</td>
 <td>Traçabilité des changements de statut.</td>
 </tr>
 <tr>
 <td>Utilisateur → Commande / Paiement / Mouvement</td>
 <td>1,N</td>
-<td>Traçabilité de l'auteur des opérations.</td>
+<td>Traçabilité de l&#39;auteur des opérations.</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h2>4. MLD (modèle logique de données)</h2>
 <pre><code class="language-sql">users (id PK, name, email UNIQUE, password, role, is_active, avatar, remember_token,
        created_at, updated_at)
@@ -750,8 +765,8 @@ sessions (id PK, user_id, ip_address, user_agent, payload, last_activity)
 categories (id PK, name, slug UNIQUE, description, color, is_active,
             created_at, updated_at)
 
-clients (id PK, code UNIQUE, first_name, last_name, company, email UNIQUE,
-         phone, address, city, notes, image, is_active, deleted_at,
+clients (id PK, user_id FK NULL, code UNIQUE, first_name, last_name, company,
+         email UNIQUE, phone, address, city, notes, image, is_active, deleted_at,
          created_at, updated_at)
 
 products (id PK, reference UNIQUE, name, slug UNIQUE, description, price,
@@ -780,9 +795,10 @@ order_status_histories (id PK, order_id FK, user_id FK, from_status, to_status,
                         comment, created_at, updated_at)
 </code></pre>
 <h2>5. Schéma relationnel</h2>
-<pre><code class="language-text">CLIENT (id, code, first_name, last_name, company, email, phone, address, city,
+<pre><code class="language-text">CLIENT (id, user_id, code, first_name, last_name, company, email, phone, address, city,
         notes, image, is_active, deleted_at, created_at, updated_at)
         PK = id ; UQ = code, email
+        FK user_id → USER(id) ON DELETE SET NULL
 
 CATEGORY (id, name, slug, description, color, is_active, created_at, updated_at)
         PK = id ; UQ = slug
@@ -842,8 +858,7 @@ ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
 <th>Implémentation technique</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>1</td>
 <td>Un client ne peut pas avoir deux codes identiques.</td>
 <td>Contrainte <code>UNIQUE</code> + validation <code>unique:clients,code</code>.</td>
@@ -890,12 +905,12 @@ ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
 </tr>
 <tr>
 <td>10</td>
-<td>Une annulation conserve l'historique.</td>
-<td>Aucune suppression : statut <code>cancelled</code>, motif, date, historique d'état et remboursements conservés.</td>
+<td>Une annulation conserve l&#39;historique.</td>
+<td>Aucune suppression : statut <code>cancelled</code>, motif, date, historique d&#39;état et remboursements conservés.</td>
 </tr>
 <tr>
 <td>11</td>
-<td>Le stock est restitué à l'annulation d'une commande réservée.</td>
+<td>Le stock est restitué à l&#39;annulation d&#39;une commande réservée.</td>
 <td><code>OrderService::cancel()</code> crée des mouvements <code>return</code>.</td>
 </tr>
 <tr>
@@ -905,24 +920,33 @@ ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
 </tr>
 <tr>
 <td>13</td>
-<td>Seul l'administrateur modifie les données.</td>
-<td>Middleware <code>admin</code> sur toutes les routes d'écriture.</td>
+<td>Seul l&#39;administrateur gère le catalogue, le stock et la validation des commandes.</td>
+<td>Middleware <code>admin</code> sur les routes d&#39;administration ; le client ne dispose que de son catalogue, de son panier et de ses propres commandes.</td>
 </tr>
 <tr>
 <td>14</td>
 <td>Les données historiques ne sont jamais perdues.</td>
-<td><code>softDeletes</code> sur produits/clients, FK <code>RESTRICT</code>, pas de suppression des commandes payées.</td>
+<td><code>softDeletes</code> sur produits/clients, FK <code>RESTRICT</code>, pas de suppression des commandes.</td>
 </tr>
-</tbody>
-</table>
-<h2>7. Cycle de vie d'une commande</h2>
+<tr>
+<td>15</td>
+<td>Un client n&#39;accède qu&#39;à ses propres commandes, paiements et factures.</td>
+<td><code>Order::isOwnedBy()</code> et vérification de propriété dans <code>MyOrderController</code> et <code>PaymentController</code> ; <code>StorePaymentRequest</code> refuse un tiers.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Le fournisseur ne saisit pas les informations client.</td>
+<td>Aucune route <code>clients.create/store/edit/update</code> ; seules <code>index</code>, <code>show</code> et <code>destroy</code> (sans commande) sont exposées.</td>
+</tr>
+</tbody></table>
+<h2>7. Cycle de vie d&#39;une commande</h2>
 <pre><code class="language-text">pending ──validation──&gt; confirmed ──préparation──&gt; preparing ──expédition──&gt; shipped ──livraison──&gt; delivered
    │                        │                          │                        │
    └──── annulation ────────┴──────── annulation ─────┴──── annulation ────────┘
                                    (restitution du stock)                      
 </code></pre>
 <ul>
-<li><code>pending</code> : commande saisie, <strong>aucun impact sur le stock</strong>.</li>
+<li><code>pending</code> : commande créée par le client, <strong>aucun impact sur le stock</strong> ; le client peut encore l&#39;annuler.</li>
 <li><code>confirmed</code> : stock réservé (mouvements <code>out</code>), uniquement si le stock est suffisant.</li>
 <li><code>preparing</code>, <code>shipped</code> : avancement logistique.</li>
 <li><code>delivered</code> : livraison finale ; annulation impossible, seul un remboursement est possible.</li>
@@ -932,11 +956,15 @@ ORDER_STATUS_HISTORIES (id, order_id, user_id, from_status, to_status, comment,
 <h2>8. Choix de conception</h2>
 <ol>
 <li><strong>Prix historisé dans les lignes</strong> : on ne dépend jamais du prix courant du produit pour recalculer une ancienne commande.</li>
-<li><strong>Paiements en lignes immuables</strong> : les remboursements sont des lignes de type <code>refund</code>, ce qui garantit une piste d'audit.</li>
+<li><strong>Paiements en lignes immuables</strong> : les remboursements sont des lignes de type <code>refund</code>, ce qui garantit une piste d&#39;audit.</li>
 <li><strong>Stock + mouvements</strong> : le champ <code>products.stock</code> est un cache rapide, mais la vérité auditable se trouve dans <code>stock_movements</code>.</li>
 <li><strong>Annulation plutôt que suppression</strong> : la commande annulée reste consultable avec son motif et son historique.</li>
 <li><strong>Transactions et verrous pessimistes</strong> : deux commandes simultanées ne peuvent pas réserver le même stock.</li>
 <li><strong>Pivot catégories</strong> : réponse à la problématique « un produit appartient à plusieurs catégories » sans duplication.</li>
 <li><strong>Séparation des responsabilités</strong> : contrôleurs fins, règles métier dans <code>app/Services</code>, validation dans <code>FormRequest</code>.</li>
 </ol>
-</main><p class="end">Gestion Commandes — exercice pratique n°04</p></body></html>
+
+</main>
+<p class="end">Gestion Commandes — exercice pratique n°04</p>
+</body>
+</html>

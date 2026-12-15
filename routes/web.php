@@ -4,9 +4,12 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MyOrderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -40,44 +43,57 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/coordonnees', [ProfileController::class, 'updateClient'])->name('profile.client');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-    Route::get('/categories/{category}', [CategoryController::class, 'show'])
-        ->whereNumber('category')->name('categories.show');
+    // Espace client : catalogue, panier, commandes et paiements personnels.
+    Route::get('/catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
+    Route::get('/catalogue/{product}', [CatalogueController::class, 'show'])
+        ->whereNumber('product')->name('catalogue.show');
 
-    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-    Route::get('/products/{product}', [ProductController::class, 'show'])
-        ->whereNumber('product')->name('products.show');
+    Route::get('/panier', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/panier/ajouter', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/panier/{product}', [CartController::class, 'update'])
+        ->whereNumber('product')->name('cart.update');
+    Route::delete('/panier/{product}', [CartController::class, 'remove'])
+        ->whereNumber('product')->name('cart.remove');
+    Route::post('/panier/commander', [CartController::class, 'checkout'])->name('cart.checkout');
+
+    Route::get('/mes-commandes', [MyOrderController::class, 'index'])->name('my-orders.index');
+    Route::get('/mes-commandes/{order}', [MyOrderController::class, 'show'])
+        ->whereNumber('order')->name('my-orders.show');
+    Route::post('/mes-commandes/{order}/annuler', [MyOrderController::class, 'cancel'])
+        ->whereNumber('order')->name('my-orders.cancel');
+    Route::post('/mes-commandes/{order}/paiement', [PaymentController::class, 'pay'])
+        ->whereNumber('order')->name('my-orders.pay');
+    Route::get('/mes-paiements', [PaymentController::class, 'mine'])->name('my-payments.index');
+
+    Route::get('/orders/{order}/facture', [OrderController::class, 'invoice'])
+        ->whereNumber('order')->name('orders.invoice');
+});
+
+// Administration : produits, catégories, stock et suivi logistique.
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('categories', CategoryController::class);
+    Route::resource('products', ProductController::class);
 
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
     Route::get('/clients/{client}', [ClientController::class, 'show'])
         ->whereNumber('client')->name('clients.show');
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])
+        ->whereNumber('client')->name('clients.destroy');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])
         ->whereNumber('order')->name('orders.show');
-    Route::get('/orders/{order}/facture', [OrderController::class, 'invoice'])
-        ->whereNumber('order')->name('orders.invoice');
+    Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
+    Route::post('/orders/{order}/advance', [OrderController::class, 'advance'])->name('orders.advance');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order}/refund', [PaymentController::class, 'refund'])->name('orders.refund');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
 
     Route::get('/stock-movements', [StockMovementController::class, 'index'])->name('stock.index');
-});
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::resource('categories', CategoryController::class)->except(['index', 'show']);
-    Route::resource('products', ProductController::class)->except(['index', 'show']);
-
-    Route::resource('clients', ClientController::class)->except(['index', 'show']);
-
-    Route::resource('orders', OrderController::class)->except(['index', 'show']);
-    Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
-    Route::post('/orders/{order}/advance', [OrderController::class, 'advance'])->name('orders.advance');
-    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
-    Route::post('/orders/{order}/refund', [PaymentController::class, 'refund'])->name('orders.refund');
-
     Route::get('/stock-movements/create', [StockMovementController::class, 'create'])->name('stock.create');
     Route::post('/stock-movements', [StockMovementController::class, 'store'])->name('stock.store');
 });
