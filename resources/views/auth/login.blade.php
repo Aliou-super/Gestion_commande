@@ -49,10 +49,4 @@
         Pas encore de compte ?
         <a href="{{ route('register') }}" class="fw-semibold">Créer un compte</a>
     </p>
-
-    <div class="alert alert-light border mt-4 mb-0 small">
-        <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Comptes de démonstration</div>
-        <div><strong>Admin :</strong> admin@example.com / <code>Admin@1234</code></div>
-        <div><strong>Utilisateur :</strong> user@example.com / <code>User@1234</code></div>
-    </div>
 @endsection

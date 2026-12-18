@@ -60,7 +60,7 @@
                     <div class="card stat-card tone-success h-100"><div class="card-body">
                         <div class="stat-label">Prix de vente</div>
                         <div class="stat-value">@money($product->price)</div>
-                        <div class="stat-foot">Achat : {{ $product->cost_price !== null ? number_format((float) $product->cost_price, 2, ',', ' ').' €' : '—' }}</div>
+                        <div class="stat-foot">Achat : {{ $product->cost_price !== null ? number_format((float) $product->cost_price, 0, ',', ' ').' €' : '—' }}</div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-3">

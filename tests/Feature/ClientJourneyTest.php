@@ -49,7 +49,7 @@ class ClientJourneyTest extends TestCase
 
         $this->actingAs($clientUser)->get("/catalogue/{$laptop->id}")->assertOk()
             ->assertSee('Portable Pro')
-            ->assertSee('1 200,00');
+            ->assertSee('1 200');
     }
 
     public function test_inactive_products_are_hidden_from_the_catalogue(): void

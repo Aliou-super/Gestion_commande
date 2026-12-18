@@ -264,7 +264,7 @@
                         datasets: [
                             {
                                 type: 'bar',
-                                label: 'Chiffre d’affaires net (€)',
+                                label: "Chiffre d'affaires net (FCFA)",
                                 data: monthly.revenue,
                                 backgroundColor: 'rgba(79, 70, 229, .82)',
                                 borderRadius: 7,
@@ -292,7 +292,7 @@
                             tooltip: {
                                 callbacks: {
                                     label: (ctx) => ctx.dataset.yAxisID === 'y'
-                                        ? `${ctx.dataset.label} : ${Number(ctx.raw).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €`
+                                        ? `${ctx.dataset.label} : ${Number(ctx.raw).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €`
                                         : `${ctx.dataset.label} : ${ctx.raw}`,
                                 },
                             },
@@ -301,7 +301,7 @@
                             y: {
                                 beginAtZero: true,
                                 grid: { color: 'rgba(148, 163, 184, .18)' },
-                                ticks: { callback: (v) => Number(v).toLocaleString('fr-FR') + ' €', font: { size: 10 } },
+                                ticks: { callback: (v) => Number(v).toLocaleString('fr-FR') + ' FCFA', font: { size: 10 } },
                             },
                             y1: {
                                 beginAtZero: true,

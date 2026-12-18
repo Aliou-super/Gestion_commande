@@ -144,9 +144,9 @@
             @yield('content')
         </main>
 
-        <footer class="app-footer d-flex flex-wrap justify-content-between gap-2">
-            <span>{{ config('app.name') }} · Laravel {{ Illuminate\Foundation\Application::VERSION }} · Bootstrap 5</span>
-            <span>Application de démonstration — exercice pratique n°04</span>
+        <footer class="app-footer py-2 px-3 small text-muted d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; {{ date('Y') }} {{ config('app.name') }}</span>
+            <span>Gestion commerciale</span>
         </footer>
     </div>
 </div>

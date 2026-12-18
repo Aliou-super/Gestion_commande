@@ -105,7 +105,7 @@ L'application distingue deux espaces complémentaires : le **client** parcourt l
 | CSS / UI | Bootstrap 5, Bootstrap Icons (fichiers locaux) |
 | Graphiques | Chart.js (fichier local) |
 | Tests | PHPUnit 11, base SQLite en mémoire |
-| Devise | EUR, locale `fr`, fuseau `Europe/Paris` |
+| Devise | FCFA (XOF), locale `fr`, fuseau `Europe/Paris` |
 
 Les assets front (Bootstrap, Bootstrap Icons, Chart.js) sont servis **localement** depuis `public/vendor` : l'application ne dépend d'aucun CDN à l'exécution.
 
@@ -144,7 +144,9 @@ APP_NAME="Gestion Commandes"
 APP_URL=http://127.0.0.1:8000
 APP_LOCALE=fr
 APP_TIMEZONE=Europe/Paris
-APP_CURRENCY=EUR
+APP_CURRENCY=XOF
+APP_CURRENCY_SYMBOL=FCFA
+APP_CURRENCY_DECIMALS=0
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1

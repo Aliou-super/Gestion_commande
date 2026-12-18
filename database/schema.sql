@@ -244,7 +244,7 @@ CREATE TABLE `payments` (
   `order_id` bigint(20) unsigned NOT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
   `type` enum('payment','refund') NOT NULL DEFAULT 'payment',
-  `method` enum('cash','card','transfer','mobile_money','check') NOT NULL DEFAULT 'cash',
+  `method` enum('cash','card','transfer','mobile_money','orange_money','mtn_momo','wave','moov_money','check') NOT NULL DEFAULT 'cash',
   `amount` decimal(12,2) NOT NULL,
   `status` enum('completed','cancelled') NOT NULL DEFAULT 'completed',
   `paid_at` datetime NOT NULL,

@@ -24,16 +24,15 @@
             @include('partials.flashes')
             @yield('content')
 
-            <div class="guest-footer">
-                &copy; {{ date('Y') }} {{ config('app.name') }} — Laravel · MySQL · Bootstrap 5
+            <div class="guest-footer small text-muted py-2">
+                &copy; {{ date('Y') }} {{ config('app.name') }}
             </div>
         </div>
     </section>
 
     <section class="guest-visual">
         <div class="guest-visual-content">
-            <span class="badge bg-light text-dark mb-3">Exercice pratique n°04</span>
-            <h1>Vos commandes, vos stocks et vos paiements, au même endroit.</h1>
+                        <h1>Vos commandes, vos stocks et vos paiements, au même endroit.</h1>
             <p class="mt-3">Fini les cahiers et les fichiers Excel dispersés : centralisez le cycle commercial complet, du produit jusqu'à la livraison.</p>
             <div class="mt-4">
                 <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Gestion des produits, catégories et clients</div>

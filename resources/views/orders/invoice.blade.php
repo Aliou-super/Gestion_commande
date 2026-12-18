@@ -155,7 +155,7 @@
 
         <div class="divider mt-4"></div>
         <div class="d-flex flex-wrap justify-content-between gap-2 small text-muted">
-            <span>TVA non applicable — régime de démonstration pédagogique.</span>
+            <span>TVA non applicable.</span>
             <span>Document généré le {{ now()->format('d/m/Y à H:i') }}</span>
         </div>
     </div>

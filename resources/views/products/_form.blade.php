@@ -26,7 +26,7 @@
                     <div class="col-md-4">
                         <label for="price" class="form-label">Prix de vente <span class="text-danger">*</span></label>
                         <div class="input-group">
-                            <input type="number" step="0.01" min="0" class="form-control @error('price') is-invalid @enderror"
+                            <input type="number" step="1" min="0" class="form-control @error('price') is-invalid @enderror"
                                    id="price" name="price" value="{{ old('price', $product->price ?? '') }}" required>
                             <span class="input-group-text">€</span>
                         </div>
@@ -35,7 +35,7 @@
                     <div class="col-md-4">
                         <label for="cost_price" class="form-label">Prix d’achat</label>
                         <div class="input-group">
-                            <input type="number" step="0.01" min="0" class="form-control @error('cost_price') is-invalid @enderror"
+                            <input type="number" step="1" min="0" class="form-control @error('cost_price') is-invalid @enderror"
                                    id="cost_price" name="cost_price" value="{{ old('cost_price', $product->cost_price ?? '') }}">
                             <span class="input-group-text">€</span>
                         </div>

@@ -126,18 +126,18 @@
                         <div class="payment-summary">
                             <div class="d-flex justify-content-between small mb-2">
                                 <span class="text-muted">Sous-total</span>
-                                <span class="mono fw-semibold" id="summarySubtotal">0,00 €</span>
+                                <span class="mono fw-semibold" id="summarySubtotal">0 FCFA</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center small mb-2">
                                 <label for="discount" class="text-muted mb-0">Remise (€)</label>
-                                <input type="number" step="0.01" min="0" name="discount" id="discount"
+                                <input type="number" step="1" min="0" name="discount" id="discount"
                                        value="{{ old('discount', $editing ? $order->discount : 0) }}"
                                        class="form-control form-control-sm text-end mono @error('discount') is-invalid @enderror"
                                        style="max-width: 130px;">
                             </div>
                             <div class="d-flex justify-content-between align-items-center small mb-2">
                                 <label for="tax" class="text-muted mb-0">Taxe / frais (€)</label>
-                                <input type="number" step="0.01" min="0" name="tax" id="tax"
+                                <input type="number" step="1" min="0" name="tax" id="tax"
                                        value="{{ old('tax', $editing ? $order->tax : 0) }}"
                                        class="form-control form-control-sm text-end mono @error('tax') is-invalid @enderror"
                                        style="max-width: 130px;">
@@ -145,7 +145,7 @@
                             <div class="divider my-2"></div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="small-label mb-0">Total à payer</span>
-                                <span class="amount mono" id="summaryTotal">0,00 €</span>
+                                <span class="amount mono" id="summaryTotal">0 FCFA</span>
                             </div>
                             @error('discount')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             @error('tax')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
@@ -236,8 +236,8 @@
             if (!body || !template) return;
 
             const money = (value) => Number(value || 0).toLocaleString('fr-FR', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
             }) + ' €';
 
             const reindex = () => {

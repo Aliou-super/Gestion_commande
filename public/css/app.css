@@ -131,7 +131,7 @@ a { text-decoration: none; }
 .user-menu-role { font-size: .7rem; color: var(--muted); }
 
 .app-content { padding: 1.5rem 1.6rem 2rem; flex: 1; }
-.app-footer { padding: .9rem 1.6rem; color: var(--muted); font-size: .75rem; border-top: 1px solid var(--border); background: #fff; }
+.app-footer { padding: .45rem 1rem; color: var(--muted); font-size: .72rem; border-top: 1px solid var(--border); background: #fff; }
 
 .sidebar-backdrop { display: none; }
 
@@ -395,7 +395,7 @@ a { text-decoration: none; }
 .guest-feature i { color: #7dd3fc; }
 .guest-logo { display: flex; align-items: center; gap: .65rem; margin-bottom: 2rem; color: var(--ink); }
 .guest-logo img { width: 44px; height: 44px; }
-.guest-footer { margin-top: 2rem; color: var(--muted); font-size: .78rem; }
+.guest-footer { margin-top: 1.25rem; color: var(--muted); font-size: .72rem; }
 
 .auth-alert { border-radius: 10px; font-size: .84rem; }
 

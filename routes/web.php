@@ -18,9 +18,23 @@ use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    $products = \App\Models\Product::query()
+        ->where('is_active', true)
+        ->with('categories')
+        ->latest()
+        ->take(12)
+        ->get();
+
+    $categories = \App\Models\Category::query()
+        ->where('is_active', true)
+        ->orderBy('name')
+        ->get();
+
+    return view('home', compact('products', 'categories'));
 })->name('home');
 
 Route::middleware('guest')->group(function () {

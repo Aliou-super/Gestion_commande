@@ -73,8 +73,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'currency' => env('APP_CURRENCY', 'EUR'),
-    'currency_symbol' => env('APP_CURRENCY_SYMBOL', '€'),
+    'currency' => env('APP_CURRENCY', 'XOF'),
+    'currency_symbol' => env('APP_CURRENCY_SYMBOL', 'FCFA'),
+    'currency_decimals' => (int) env('APP_CURRENCY_DECIMALS', 0),
 
     /*
     |--------------------------------------------------------------------------

@@ -22,7 +22,7 @@ class StorePaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:999999999'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
             'paid_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],

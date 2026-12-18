@@ -274,9 +274,9 @@
                             <div class="mb-2">
                                 <label class="form-label" for="amount">Montant <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <input type="number" step="0.01" min="0.01" max="{{ $order->remaining_amount }}"
+                                    <input type="number" step="1" min="0.01" max="{{ $order->remaining_amount }}"
                                            name="amount" id="amount"
-                                           value="{{ old('amount', number_format($order->remaining_amount, 2, '.', '')) }}"
+                                           value="{{ old('amount', number_format((float) $order->remaining_amount, 0, '.', '')) }}"
                                            class="form-control mono @error('amount') is-invalid @enderror" required>
                                     <span class="input-group-text">€</span>
                                 </div>
