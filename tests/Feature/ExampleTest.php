@@ -9,8 +9,9 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_redirects_guests_to_login(): void
+    public function test_home_page_is_reachable_for_guests(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertOk()
+            ->assertSee('Nos produits alimentaires');
     }
 }

@@ -30,16 +30,32 @@
         </div>
     </section>
 
-    <section class="guest-visual">
+        <section class="guest-visual">
         <div class="guest-visual-content">
-                        <h1>Vos commandes, vos stocks et vos paiements, au même endroit.</h1>
-            <p class="mt-3">Fini les cahiers et les fichiers Excel dispersés : centralisez le cycle commercial complet, du produit jusqu'à la livraison.</p>
-            <div class="mt-4">
-                <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Gestion des produits, catégories et clients</div>
-                <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Commandes multi-produits et prix historisés</div>
-                <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Paiements partiels, remboursements et suivi des stocks</div>
-                <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Tableau de bord et statistiques commerciales</div>
-            </div>
+            <span class="badge bg-light text-dark mb-3">Produits alimentaires</span>
+            <h1>Vos produits alimentaires, disponibles en quelques clics.</h1>
+            <p class="mt-3">Commandez vos essentiels du quotidien, suivez vos livraisons et payez facilement en FCFA.</p>
+
+            @if(isset($products) && $products->isNotEmpty())
+                <div class="row g-2 mt-3">
+                    @foreach($products as $product)
+                        <div class="col-6">
+                            <div class="bg-white rounded-3 p-2 text-dark shadow-sm h-100">
+                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;">
+                                <div class="small fw-semibold mt-2" style="line-height:1.2;">{{ $product->name }}</div>
+                                <div class="small text-primary fw-bold">@money($product->price)</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-4">
+                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Catalogue de produits alimentaires</div>
+                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Commande en ligne simple et rapide</div>
+                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Paiement en FCFA (Mobile Money, esp�ces...)</div>
+                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Suivi des commandes et livraisons</div>
+                </div>
+            @endif
         </div>
     </section>
 </div>

@@ -15,7 +15,13 @@ class LoginController extends Controller
 {
     public function create(): View
     {
-        return view('auth.login');
+        $products = \App\Models\Product::query()
+            ->where('is_active', true)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('auth.login', compact('products'));
     }
 
     public function store(Request $request): RedirectResponse
