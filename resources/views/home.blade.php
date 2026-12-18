@@ -16,6 +16,10 @@
         .product-card-home { border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); height: 100%; transition: transform .12s ease; }
         .product-card-home:hover { transform: translateY(-2px); }
         .home-footer { border-top: 1px solid var(--border); background: #fff; font-size: .72rem; color: var(--muted); padding: .5rem 0; }
+        @keyframes homeFadeUp { from { opacity:0; transform: translateY(16px);} to { opacity:1; transform: translateY(0);} }
+        .home-anim { opacity:0; animation: homeFadeUp .7s ease both; }
+        .hero-img { animation: homeFadeUp .9s ease .2s both; }
+        .product-card-home { opacity:0; animation: homeFadeUp .55s ease both; }
     </style>
 </head>
 <body class="bg-light">
@@ -39,16 +43,16 @@
         <div class="container">
             <div class="row align-items-center g-4">
                 <div class="col-lg-6">
-                    <span class="badge badge-soft mb-2">Alimentation & produits du quotidien</span>
-                    <h1 class="fw-bold mb-2" style="font-size:clamp(1.6rem,3vw,2.3rem);">Commandez vos produits alimentaires en toute simplicit�.</h1>
-                    <p class="text-muted mb-3">Parcourez le catalogue, ajoutez au panier et suivez vos commandes en ligne. Paiement en FCFA, livraison suivie.</p>
-                    <div class="d-flex flex-wrap gap-2">
+                    <span class="badge badge-soft mb-2 home-anim" style="animation-delay:.05s">Gestion commerciale</span>
+                    <h1 class="fw-bold mb-2 home-anim" style="font-size:clamp(1.6rem,3vw,2.3rem);animation-delay:.15s">G�rez vos commandes en toute simplicit�.</h1>
+                    <p class="text-muted mb-3 home-anim" style="animation-delay:.25s">Parcourez le catalogue, ajoutez au panier et suivez vos commandes en ligne. Paiement en FCFA, livraison suivie.</p>
+                    <div class="d-flex flex-wrap gap-2 home-anim" style="animation-delay:.35s">
                         <a href="{{ route('register') }}" class="btn btn-primary"><i class="bi bi-bag-plus me-1"></i>Commencer</a>
                         <a href="{{ route('login') }}" class="btn btn-light border">J'ai d�j� un compte</a>
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <img src="{{ asset('images/defaults/hero.jpg') }}" alt="Produits alimentaires" class="hero-img">
+                <div class="col-lg-6 home-anim" style="animation-delay:.2s">
+                    <img src="{{ asset('images/defaults/hero.jpg') }}" alt="Aper�u de la plateforme" class="hero-img">
                 </div>
             </div>
         </div>
@@ -58,8 +62,8 @@
         <div class="container">
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
                 <div>
-                    <h2 class="h4 fw-bold mb-1">Nos produits alimentaires</h2>
-                    <p class="text-muted mb-0 small">Des produits essentiels pour votre quotidien.</p>
+                    <h2 class="h4 fw-bold mb-1">Nos produits</h2>
+                    <p class="text-muted mb-0 small">D�couvrez les produits disponibles.</p>
                 </div>
             </div>
 
@@ -76,14 +80,14 @@
                     <div class="card-body text-center py-5 text-muted">
                         <i class="bi bi-basket3 fs-1 d-block mb-2"></i>
                         <div class="fw-semibold">Le catalogue sera bient�t disponible.</div>
-                        <div class="small">Les produits alimentaires appara�tront ici.</div>
+                        <div class="small">Les produits appara�tront ici.</div>
                     </div>
                 </div>
             @else
                 <div class="row g-3">
-                    @foreach($products as $product)
+                    @foreach($products as $index => $product)
                         <div class="col-6 col-md-4 col-lg-3">
-                            <div class="product-card-home p-2">
+                            <div class="product-card-home p-2" style="animation-delay: {{ 0.05 * ($index % 8) }}s">
                                 <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}">
                                 <div class="p-2">
                                     <div class="small text-muted mb-1">{{ $product->categories->first()?->name ?? 'Alimentation' }}</div>
@@ -106,7 +110,7 @@
     <footer class="home-footer">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span>&copy; {{ date('Y') }} {{ config('app.name') }}</span>
-            <span>Vos courses alimentaires, en quelques clics.</span>
+            <span>Gestion commerciale</span>
         </div>
     </footer>
 </body>

@@ -11,6 +11,8 @@ fonctionne sans d�pendance � un service externe � l'ex�cution.
 | `public/images/defaults/client-default.jpg` | [Picsum Photos](https://picsum.photos/seed/client-default/400/400) (image Unsplash) | [Unsplash License](https://unsplash.com/license) |
 | `public/images/defaults/product-default.jpg` | [Picsum Photos](https://picsum.photos/seed/product-default/800/600) (image Unsplash) | [Unsplash License](https://unsplash.com/license) |
 | `public/images/defaults/hero.jpg` | [Picsum Photos](https://picsum.photos/seed/hero-warehouse/1600/900) (image Unsplash) | [Unsplash License](https://unsplash.com/license) |
+| `public/images/defaults/slide-1.jpg` | [Unsplash](https://unsplash.com/photos/1604719312566-8912e9227c6a) | [Unsplash License](https://unsplash.com/license) |
+| `public/images/defaults/slide-2.jpg` | [Unsplash](https://unsplash.com/photos/1556742049-0cfed4f6a45d) | [Unsplash License](https://unsplash.com/license) |
 | `public/images/defaults/logo.svg`, `public/favicon.svg` | Cr�ation originale pour ce projet | Libre d'utilisation |
 
 ## Images produits (alimentation)

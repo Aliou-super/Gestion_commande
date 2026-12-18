@@ -12,6 +12,6 @@ class ExampleTest extends TestCase
     public function test_home_page_is_reachable_for_guests(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Nos produits alimentaires');
+            ->assertSee('Nos produits');
     }
 }

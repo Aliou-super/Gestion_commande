@@ -30,32 +30,31 @@
         </div>
     </section>
 
-        <section class="guest-visual">
+            <section class="guest-visual">
+        <div class="guest-slides" aria-hidden="true">
+            <div class="guest-slide" style="background-image:url('{{ asset('images/defaults/hero.jpg') }}'); animation-delay:0s;"></div>
+            <div class="guest-slide" style="background-image:url('{{ asset('images/defaults/slide-1.jpg') }}'); animation-delay:5s;"></div>
+            <div class="guest-slide" style="background-image:url('{{ asset('images/defaults/slide-2.jpg') }}'); animation-delay:10s;"></div>
+            <div class="guest-visual-overlay"></div>
+        </div>
         <div class="guest-visual-content">
-            <span class="badge bg-light text-dark mb-3">Produits alimentaires</span>
-            <h1>Vos produits alimentaires, disponibles en quelques clics.</h1>
-            <p class="mt-3">Commandez vos essentiels du quotidien, suivez vos livraisons et payez facilement en FCFA.</p>
-
-            @if(isset($products) && $products->isNotEmpty())
-                <div class="row g-2 mt-3">
-                    @foreach($products as $product)
-                        <div class="col-6">
-                            <div class="bg-white rounded-3 p-2 text-dark shadow-sm h-100">
-                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;">
-                                <div class="small fw-semibold mt-2" style="line-height:1.2;">{{ $product->name }}</div>
-                                <div class="small text-primary fw-bold">@money($product->price)</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="mt-4">
-                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Catalogue de produits alimentaires</div>
-                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Commande en ligne simple et rapide</div>
-                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Paiement en FCFA (Mobile Money, esp�ces...)</div>
-                    <div class="guest-feature"><i class="bi bi-check-circle-fill"></i> Suivi des commandes et livraisons</div>
-                </div>
-            @endif
+            <div class="guest-anim-badge mb-3">
+                <span class="badge bg-light text-dark">Plateforme de gestion</span>
+            </div>
+            <h1 class="guest-anim-title">Vos commandes, vos stocks et vos paiements, au m�me endroit.</h1>
+            <p class="mt-3 guest-anim-sub">Centralisez le cycle commercial complet, du produit jusqu'� la livraison.</p>
+            <div class="mt-4">
+                <div class="guest-feature guest-anim-item" style="animation-delay:.1s"><i class="bi bi-check-circle-fill"></i> Gestion des produits, cat�gories et clients</div>
+                <div class="guest-feature guest-anim-item" style="animation-delay:.25s"><i class="bi bi-check-circle-fill"></i> Commandes multi-produits et suivi des statuts</div>
+                <div class="guest-feature guest-anim-item" style="animation-delay:.4s"><i class="bi bi-check-circle-fill"></i> Paiements en FCFA, remboursements et stock</div>
+                <div class="guest-feature guest-anim-item" style="animation-delay:.55s"><i class="bi bi-check-circle-fill"></i> Tableau de bord et statistiques commerciales</div>
+            </div>
+            <div class="guest-float-icons mt-4" aria-hidden="true">
+                <span class="float-icon" style="--d:0s;--x:0px;--y:0px"><i class="bi bi-box-seam"></i></span>
+                <span class="float-icon" style="--d:.6s;--x:18px;--y:-10px"><i class="bi bi-cart-check"></i></span>
+                <span class="float-icon" style="--d:1.2s;--x:-8px;--y:8px"><i class="bi bi-credit-card"></i></span>
+                <span class="float-icon" style="--d:1.8s;--x:10px;--y:-6px"><i class="bi bi-graph-up-arrow"></i></span>
+            </div>
         </div>
     </section>
 </div>
